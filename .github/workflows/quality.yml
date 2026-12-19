@@ -50,7 +50,7 @@ jobs:
           php-version: '8.5'
           coverage: none
           extensions: zip
-          tools: composer:v2, wp-cli
+          tools: composer:v2, wp-cli:2.12.0
 
       - name: Retry the bounded PHP setup once
         if: steps.php.outcome == 'failure'
@@ -60,7 +60,7 @@ jobs:
           php-version: '8.5'
           coverage: none
           extensions: zip
-          tools: composer:v2, wp-cli
+          tools: composer:v2, wp-cli:2.12.0
 
       - name: Install PHP development dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
@@ -75,7 +75,7 @@ jobs:
           node --test .github/scripts/filter-plugin-check-results.test.mjs
           node scripts/make-pot.mjs
           git diff --exit-code -- languages/ran-turnstile-for-jetpack-forms.pot
-          grep -Fq 'tools: composer:v2, wp-cli' .github/workflows/quality.yml
+          grep -Fq 'tools: composer:v2, wp-cli:2.12.0' .github/workflows/quality.yml
           jq -e '.draft == true and .["force-tag-creation"] == true and .["skip-github-release"] != true' release-please-config.json >/dev/null
           grep -Fq 'release-profile-b.yml@e2fb19244a301a62f8fae2a80536898adf21fe22' .github/workflows/release-please.yml
           grep -Fq 'artifact-prefix: ran-turnstile-for-jetpack-forms-release' .github/workflows/release-please.yml
@@ -183,7 +183,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           extensions: mysqli, zip
-          tools: composer:v2, wp-cli
+          tools: composer:v2, wp-cli:2.12.0
 
       - name: Retry the bounded PHP setup once
         if: steps.php.outcome == 'failure'
@@ -193,7 +193,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           extensions: mysqli, zip
-          tools: composer:v2, wp-cli
+          tools: composer:v2, wp-cli:2.12.0
 
       - name: Check WP-CLI setup
         id: wp_cli
@@ -208,7 +208,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           extensions: mysqli, zip
-          tools: composer:v2, wp-cli
+          tools: composer:v2, wp-cli:2.12.0
 
       - name: Require WP-CLI before compatibility checks
         run: command -v wp
