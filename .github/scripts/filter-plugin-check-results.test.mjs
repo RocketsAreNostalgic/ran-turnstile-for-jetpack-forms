@@ -255,3 +255,49 @@ test('rejects an absolute source path outside the source root', () => {
 	assert.equal(result.output, '');
 	assert.match(result.stderr, /Unsafe Plugin Check path/);
 });
+
+test('preserves file-level line 0 findings and fails the gate on errors', () => {
+	const sections = expectedFixture();
+	sections.push({
+		file: 'readme.txt',
+		sourceLines: ['Tested up to: 7.1'],
+		findings: [
+			{
+				line: 0,
+				column: 0,
+				type: 'ERROR',
+				code: 'outdated_tested_upto_header',
+				message: 'Tested up to: 7.1 < 7.2.',
+			},
+		],
+	});
+
+	const result = runFilter({ sections });
+
+	assertGateFailsWithEvidence(result);
+	assert.match(result.output, /^FILE: readme\.txt/m);
+	assert.match(result.output, /"code":"outdated_tested_upto_header"/);
+});
+
+test('rejects negative finding line numbers', () => {
+	const sections = expectedFixture();
+	sections.push({
+		file: 'readme.txt',
+		sourceLines: ['Tested up to: 7.2'],
+		findings: [
+			{
+				line: -1,
+				column: 0,
+				type: 'ERROR',
+				code: 'outdated_tested_upto_header',
+				message: 'Invalid negative line.',
+			},
+		],
+	});
+
+	const result = runFilter({ sections });
+
+	assert.notEqual(result.status, 0);
+	assert.equal(result.output, '');
+	assert.match(result.stderr, /Invalid Plugin Check finding for readme\.txt/);
+});
