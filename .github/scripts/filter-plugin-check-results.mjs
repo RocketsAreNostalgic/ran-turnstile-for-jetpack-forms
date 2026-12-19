@@ -155,7 +155,7 @@ for (const line of lines) {
 				!finding ||
 				typeof finding !== 'object' ||
 				!Number.isInteger(finding.line) ||
-				finding.line < 1 ||
+				finding.line < 0 ||
 				typeof finding.code !== 'string' ||
 				!['ERROR', 'WARNING'].includes(finding.type)
 			) {
