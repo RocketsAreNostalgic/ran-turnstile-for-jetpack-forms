@@ -36,7 +36,7 @@ fails if one of those addresses changes.
 ## Static analysis and remaining acceptance
 
 `composer analyze` is blocking PHPStan level 5 with an explicit PHP 8.0 target
-and 512 MB limit. Its direct roots cover the plugin entrypoint, `uninstall.php`,
+and 1 GB limit. Its direct roots cover the plugin entrypoint, `uninstall.php`,
 all PHP in `includes/`, including the shipped generated Admin Shell copy, and all PHP in
 `tests/`, including the test configuration template. The immutable
 Admin Shell parity gate remains separately required.
