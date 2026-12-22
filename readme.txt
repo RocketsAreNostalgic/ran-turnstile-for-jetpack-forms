@@ -82,6 +82,20 @@ default appearance and a context containing `form_id` and `form_hash`. It may
 return only `always` or `interaction-only`. It affects frontend appearance only
 and is not applied to the always-visible troubleshooting widget.
 
+= Multisite and removal =
+
+The plugin works on a multisite network. Each site has its own settings, and
+protection stays off on a site until you add its keys and turn it on. Keys set in
+`wp-config.php` apply to every site. To activate it for the whole network,
+network-activate Jetpack first.
+
+Network activation imports settings from the former RAN Octopus Forms plugin on
+the main site only. On other sites, add the keys yourself.
+
+Deleting the plugin removes its saved settings and keys, on every site if you use
+a network. Keys in `wp-config.php` stay until you remove them, and so do settings
+from the former RAN Octopus Forms plugin, which can include the same secret key.
+
 == External services ==
 
 This plugin uses Cloudflare Turnstile to verify whether a form submission is

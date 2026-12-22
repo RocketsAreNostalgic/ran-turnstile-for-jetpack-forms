@@ -22,6 +22,14 @@ existing Akismet integration.
 Protection is site-wide. There is no per-form selection in the administration
 interface.
 
+The plugin works on a multisite network. Each site has its own settings, and
+protection stays off on a site until you add its keys and turn it on. Keys set in
+`wp-config.php` apply to every site. To activate it for the whole network,
+network-activate Jetpack first.
+
+Network activation imports settings from the former RAN Octopus Forms plugin on
+the main site only. On other sites, add the keys yourself.
+
 ## Requirements
 
 - WordPress 6.5 or later.
@@ -45,6 +53,10 @@ Credentials can alternatively be supplied through `wp-config.php`:
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SITE_KEY', '...' );
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY', '...' );
 ```
+
+Deleting the plugin removes its saved settings and keys, on every site if you use
+a network. Keys in `wp-config.php` stay until you remove them, and so do settings
+from the former RAN Octopus Forms plugin, which can include the same secret key.
 
 ## Using it with RAN EmailOctopus
 

@@ -2,8 +2,8 @@
 
 Issue #30 audit baseline: `66f555aaf866e43cb6fea116bf7729203a30cb03`.
 
-PHPCS and PHPCBF share `phpcs.xml.dist`: the plugin entrypoint, `includes/`
-and `tests/` use the same RAN WordPress rules, PHP 8.0+ compatibility target
+PHPCS and PHPCBF share `phpcs.xml.dist`: the plugin entrypoint,
+`uninstall.php`, `includes/` and `tests/` use the same RAN WordPress rules, PHP 8.0+ compatibility target
 and narrowly scoped class-loader filename exceptions. The generated Admin Shell copy is checked by
 its separate immutable-content contract; this slice changes neither its
 locked package reference nor its generated content. No PHP-CS-Fixer is configured.
@@ -19,8 +19,8 @@ These fixtures never modify the repository source.
 
 The PHPUnit bootstrap requires the WordPress test library and database.
 `composer test` and `composer test:integration` are aliases for that same suite;
-the required WordPress/Jetpack compatibility lane executes it once per matrix
-entry. Neither alias belongs in the database-free `composer check` aggregate.
+the required WordPress/Jetpack compatibility lane executes it on a single site and,
+with `WP_MULTISITE=1`, on a network for each matrix entry. Neither alias belongs in the database-free `composer check` aggregate.
 The new syntax regression suite is independently runnable with Bash and PHP.
 
 The existing frontend checks, Node parser checks, Plugin Check filter tests,
@@ -30,8 +30,8 @@ WordPress/Jetpack compatibility and scoped Plugin Check policy remain required.
 ## Static analysis and remaining acceptance
 
 `composer analyze` is blocking PHPStan level 5 with an explicit PHP 8.0 target
-and 512 MB limit. Its direct roots cover the plugin entrypoint and all PHP in
-`includes/`, including the shipped generated Admin Shell copy. The immutable
+and 512 MB limit. Its direct roots cover the plugin entrypoint, `uninstall.php` and
+all PHP in `includes/`, including the shipped generated Admin Shell copy. The immutable
 Admin Shell parity gate remains separately required. Tests use WordPress/database
 execution and syntax/standards gates; they are not production analysis roots.
 The required source-coverage test expands the actual release allowlist and
