@@ -9,17 +9,17 @@
 		"lint:css": "stylelint \"assets/**/*.css\""
 	},
 	"devDependencies": {
-		"@babel/core": "7.29.7",
+		"@babel/core": "7.29.21",
 		"@rocketsarenostalgic/quality-config": "github:RocketsAreNostalgic/ran-quality-config#de9021daed112dff40c40756061345eaddf0dec6",
 		"@wordpress/eslint-plugin": "25.7.0",
 		"@wordpress/prettier-config": "4.51.0",
 		"@wordpress/stylelint-config": "26.1.0",
 		"eslint": "9.39.5",
-		"prettier": "3.9.5",
+		"prettier": "3.10.3",
 		"react": "18.3.1",
 		"react-dom": "18.3.1",
-		"stylelint": "17.14.1",
-		"stylelint-scss": "7.2.0"
+		"stylelint": "17.16.0",
+		"stylelint-scss": "7.5.0"
 	},
 	"engines": {
 		"node": ">=24.21.0 <25",
