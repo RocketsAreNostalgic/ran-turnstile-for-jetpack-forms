@@ -15,7 +15,7 @@ def require(condition, message):
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix="turnstile-standards-") as directory:
     root = Path(directory)
-    for name in ("composer.json", "phpcs.xml.dist", "ran-turnstile-for-jetpack-forms.php"):
+    for name in ("composer.json", "phpcs.xml.dist", "ran-turnstile-for-jetpack-forms.php", "uninstall.php"):
         shutil.copy2(ROOT / name, root / name)
     for name in ("includes", "tests"):
         shutil.copytree(ROOT / name, root / name)
@@ -37,8 +37,8 @@ with tempfile.TemporaryDirectory(prefix="turnstile-standards-") as directory:
         require(result.returncode == 0, result.stdout + result.stderr)
         require(snapshot() == clean, "Quality contract failed")
 
-    # All three selected roots must reject and fix ordinary formatting errors.
-    for relative in ("ran-turnstile-for-jetpack-forms.php", "includes/Settings.php", "tests/wp-tests-config.php.template", "tests/phpstan/bootstrap.php"):
+    # All selected roots must reject and fix ordinary formatting errors.
+    for relative in ("ran-turnstile-for-jetpack-forms.php", "uninstall.php", "includes/Settings.php", "tests/wp-tests-config.php.template", "tests/phpstan/bootstrap.php"):
         path = root / relative
         original = path.read_bytes()
         try:

@@ -6,3 +6,4 @@ includes/
 languages/
 ran-turnstile-for-jetpack-forms.php
 readme.txt
+uninstall.php

@@ -3,6 +3,7 @@
 	<description>RAN WordPress plugin standards with local support and project policy.</description>
 	<file>includes</file>
 	<file>ran-turnstile-for-jetpack-forms.php</file>
+	<file>uninstall.php</file>
 	<file>tests</file>
 	<exclude-pattern>vendor/*</exclude-pattern>
 	<arg name="extensions" value="php,template/php"/>
