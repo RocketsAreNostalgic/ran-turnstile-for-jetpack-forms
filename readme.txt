@@ -89,8 +89,12 @@ protection stays off on a site until you add its keys and turn it on. Keys set i
 `wp-config.php` apply to every site. To activate it for the whole network,
 network-activate Jetpack first.
 
+Network activation imports settings from the former RAN Octopus Forms plugin on
+the main site only. On other sites, add the keys yourself.
+
 Deleting the plugin removes its saved settings and keys, on every site if you use
-a network. Keys in `wp-config.php` stay until you remove them.
+a network. Keys in `wp-config.php` stay until you remove them, and so do settings
+from the former RAN Octopus Forms plugin, which can include the same secret key.
 
 == External services ==
 
