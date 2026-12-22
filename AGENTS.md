@@ -82,11 +82,12 @@ This repository uses the RAN `wordpress-plugin` quality profile.
 - `composer check` is the deterministic standards, PHP syntax, syntax-regression and static-analysis contract consumed
   by the shared baseline. WordPress integration PHPUnit remains repository-owned.
 - `pnpm check` is the deterministic package-managed JavaScript/formatting quality
-  contract consumed by the shared baseline. Node syntax checks, the Plugin Check
-  filter tests, POT convergence, and Plugin Check itself remain specialist gates.
+  contract consumed by the shared baseline. Node syntax checks, POT convergence,
+  and Plugin Check remain specialist gates. Plugin Check runs through the shared
+  `plugin-check.yml` at its `directory` level.
 - Canonical release-archive creation and identity proof, the WordPress/Jetpack
-  compatibility matrix, fresh-ZIP install/activation, and the scoped Cloudflare
-  Plugin Check acceptance policy remain
+  compatibility matrix, fresh-ZIP install/activation, and the accepted
+  Cloudflare findings in `.github/plugin-check-exceptions.json` remain
   repository-owned and must not be removed or weakened by shared-quality work.
 
 See [QUALITY.md](QUALITY.md) for source coverage and test-environment classification.

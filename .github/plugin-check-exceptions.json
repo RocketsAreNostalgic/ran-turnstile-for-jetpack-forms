@@ -1,0 +1,23 @@
+[
+  {
+    "code": "PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent",
+    "file": "includes/Admin.php",
+    "reason": "The settings page loads Cloudflare's Turnstile api.js for its health check. Turnstile is an external service, and Cloudflare requires its script to come from its own address, so a copy can't be bundled."
+  },
+  {
+    "code": "PluginCheck.CodeAnalysis.Offloading.OffloadedContent",
+    "file": "includes/Admin.php",
+    "count": 3,
+    "reason": "These are three links to Cloudflare's Turnstile documentation in the Overview tab. The plugin doesn't load anything from them."
+  },
+  {
+    "code": "PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent",
+    "file": "includes/Turnstile.php",
+    "reason": "Protected forms need Cloudflare's Turnstile api.js to show the widget. Turnstile is an external service, and Cloudflare requires its script to come from its own address, so a copy can't be bundled."
+  },
+  {
+    "code": "PluginCheck.CodeAnalysis.Offloading.OffloadedContent",
+    "file": "includes/Turnstile.php",
+    "reason": "This is the address of Cloudflare's Siteverify API, which the server calls to check a visitor's response. It isn't a file the plugin loads."
+  }
+]
