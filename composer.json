@@ -53,7 +53,7 @@
 			"python3 tests/standards-contract.py",
 			"python3 tests/phpstan-source-coverage.py"
 		],
-		"analyze": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=512M"
+		"analyze": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress --memory-limit=1G"
 	},
 	"config": {
 		"allow-plugins": {
