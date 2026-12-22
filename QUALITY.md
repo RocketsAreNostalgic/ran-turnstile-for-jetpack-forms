@@ -30,7 +30,8 @@ compatibility and Plugin Check remain required.
 CI runs Plugin Check on the release ZIP through the shared
 [Plugin Check workflow](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check),
 and fails on errors and warnings. `.github/plugin-check-exceptions.json` lists
-the accepted Cloudflare findings and why each one is needed.
+the accepted Cloudflare findings and why each one is needed. `pnpm check` also
+fails if one of those addresses changes.
 
 ## Static analysis and remaining acceptance
 

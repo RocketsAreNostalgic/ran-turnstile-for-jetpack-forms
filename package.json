@@ -5,7 +5,7 @@
 	"scripts": {
 		"lint:js": "eslint \"assets/**/*.js\" \"scripts/**/*.mjs\"",
 		"format:check": "prettier --check \"assets/**/*.{js,css}\" \"scripts/**/*.mjs\" eslint.config.mjs prettier.config.cjs package.json pnpm-workspace.yaml",
-		"check": "pnpm lint:js && pnpm lint:css && pnpm format:check && node --test scripts/release-boundary.test.mjs",
+		"check": "pnpm lint:js && pnpm lint:css && pnpm format:check && node --test scripts/release-boundary.test.mjs scripts/plugin-check-exceptions.test.mjs",
 		"lint:css": "stylelint \"assets/**/*.css\""
 	},
 	"devDependencies": {
