@@ -5,6 +5,7 @@
  * @package RAN_Turnstile_For_Jetpack_Forms
  */
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress core and its test library require these names.
 define( 'DB_NAME', '{{DB_NAME}}' );
 define( 'DB_USER', '{{DB_USER}}' );
 define( 'DB_PASSWORD', '{{DB_PASS}}' );
@@ -23,3 +24,4 @@ define( 'WP_TESTS_DOMAIN', 'example.org' );
 define( 'WP_TESTS_EMAIL', 'admin@example.org' );
 define( 'WP_TESTS_TITLE', 'RAN Turnstile for Jetpack Forms Tests' );
 define( 'WP_PHP_BINARY', 'php' );
+// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound

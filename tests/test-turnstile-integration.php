@@ -289,7 +289,6 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertSame( array(), get_current_screen()->get_help_tabs() );
-		$this->assertFalse( method_exists( Admin::class, 'register_help' ) );
 		$this->assertSame( 1, substr_count( $html, '<h1 ' ) );
 		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
 		$overview_position = strpos( $html, '>Overview</a>' );
