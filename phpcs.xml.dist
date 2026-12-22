@@ -1,11 +1,9 @@
 <?xml version="1.0"?>
 <ruleset name="RAN Turnstile for Jetpack Forms">
 	<description>RAN WordPress plugin standards with local support and project policy.</description>
-	<file>includes</file>
-	<file>ran-turnstile-for-jetpack-forms.php</file>
-	<file>uninstall.php</file>
-	<file>tests</file>
+	<file>.</file>
 	<exclude-pattern>vendor/*</exclude-pattern>
+	<exclude-pattern>node_modules/*</exclude-pattern>
 	<arg name="extensions" value="php,template/php"/>
 	<arg name="basepath" value="."/>
 	<arg name="colors"/>
@@ -20,19 +18,17 @@
 			</property>
 		</properties>
 	</rule>
-	<!-- Preserve exact class-loader filenames if shared filename policy tightens. -->
-	<rule ref="WordPress.Files.FileName.NotHyphenatedLowercase">
-		<exclude-pattern>*/includes/Admin.php</exclude-pattern>
-		<exclude-pattern>*/includes/HealthCheck.php</exclude-pattern>
-		<exclude-pattern>*/includes/Plugin.php</exclude-pattern>
-		<exclude-pattern>*/includes/Settings.php</exclude-pattern>
-		<exclude-pattern>*/includes/Turnstile.php</exclude-pattern>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="ran_turnstile"/>
+				<element value="RAN\TurnstileForJetpackForms"/>
+			</property>
+		</properties>
 	</rule>
-	<rule ref="WordPress.Files.FileName.InvalidClassFileName">
-		<exclude-pattern>*/includes/Admin.php</exclude-pattern>
-		<exclude-pattern>*/includes/HealthCheck.php</exclude-pattern>
-		<exclude-pattern>*/includes/Plugin.php</exclude-pattern>
-		<exclude-pattern>*/includes/Settings.php</exclude-pattern>
-		<exclude-pattern>*/includes/Turnstile.php</exclude-pattern>
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter"/>
+	<!-- The generated Admin Shell view keeps its own variable prefix; admin-shell:check proves its bytes. -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
+		<exclude-pattern>*/includes/generated/ran-admin-shell\.php</exclude-pattern>
 	</rule>
 </ruleset>

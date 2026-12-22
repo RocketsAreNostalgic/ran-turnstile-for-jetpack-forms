@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Require every shipped PHP file to fall within a direct PHPStan path."""
+"""Require every shipped and maintained PHP file to fall within a direct PHPStan path."""
 
 from pathlib import Path
 import tempfile
@@ -56,6 +56,14 @@ def shipped_php(root, manifest):
     return files
 
 
+def maintained_php(root):
+    """List first-party PHP, including tests and templates, outside dependency and build folders."""
+    files = set()
+    for pattern in ("*.php", "*.php.template"):
+        files.update(p.relative_to(root) for p in root.rglob(pattern) if p.is_file())
+    return {p.as_posix() for p in files if p.parts[0] not in {".git", "dist", "node_modules", "vendor"}}
+
+
 def uncovered(files, paths):
     return sorted(path for path in files if not any(
         path == selected or path.startswith(selected + "/") for selected in paths
@@ -63,10 +71,10 @@ def uncovered(files, paths):
 
 
 paths = direct_paths(ROOT / "phpstan.neon.dist")
-files = shipped_php(ROOT, ROOT / "release-contents.txt")
+files = shipped_php(ROOT, ROOT / "release-contents.txt") | maintained_php(ROOT)
 missing = uncovered(files, paths)
 if missing:
-    raise SystemExit(f"Shipped PHP outside direct PHPStan paths: {', '.join(missing)}")
+    raise SystemExit(f"PHP outside direct PHPStan paths: {', '.join(missing)}")
 
 # A future root file added to the archive must make this gate fail until
 # PHPStan explicitly selects it. Keep the fixture out of the source tree.
@@ -77,5 +85,7 @@ with tempfile.TemporaryDirectory(prefix="turnstile-phpstan-coverage-") as tempor
     manifest.write_text("new-entry.php\n")
     if uncovered(shipped_php(root, manifest), paths) != ["new-entry.php"]:
         raise SystemExit("Uncovered root PHP negative fixture did not fail")
+    if uncovered(maintained_php(root), paths) != ["new-entry.php"]:
+        raise SystemExit("Uncovered maintained PHP negative fixture did not fail")
 
-print(f"Direct PHPStan paths cover {len(files)} shipped PHP files; negative fixture passed.")
+print(f"Direct PHPStan paths cover {len(files)} PHP files; negative fixture passed.")
