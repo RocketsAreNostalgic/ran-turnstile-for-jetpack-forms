@@ -13,7 +13,7 @@ export default [
 		},
 	},
 	{
-		files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs'],
+		files: ['scripts/**/*.mjs'],
 		languageOptions: {
 			globals: {
 				console: 'readonly',

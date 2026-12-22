@@ -23,9 +23,15 @@ the required WordPress/Jetpack compatibility lane executes it on a single site a
 with `WP_MULTISITE=1`, on a network for each matrix entry. Neither alias belongs in the database-free `composer check` aggregate.
 The new syntax regression suite is independently runnable with Bash and PHP.
 
-The existing frontend checks, Node parser checks, Plugin Check filter tests,
-POT convergence, archive verification, fresh-ZIP installation and activation,
-WordPress/Jetpack compatibility and scoped Plugin Check policy remain required.
+The existing frontend checks, Node parser checks, POT convergence,
+archive verification, fresh-ZIP installation and activation, WordPress/Jetpack
+compatibility and Plugin Check remain required.
+
+CI runs Plugin Check on the release ZIP through the shared
+[Plugin Check workflow](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check),
+and fails on errors and warnings. `.github/plugin-check-exceptions.json` lists
+the accepted Cloudflare findings and why each one is needed. `pnpm check` also
+fails if one of those addresses changes.
 
 ## Static analysis and remaining acceptance
 

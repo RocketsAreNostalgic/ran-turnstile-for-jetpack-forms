@@ -40,7 +40,8 @@ sh scripts/build-release.sh
 - [ ] All required CI jobs pass for the minimum WordPress 6.5/PHP 8.0/Jetpack
       combination and the current supported WordPress/PHP/Jetpack combination.
 - [ ] Plugin Check passes against the unpacked release artifact, with any
-      accepted warnings recorded and reviewed rather than ignored globally.
+      accepted findings listed and explained in
+      `.github/plugin-check-exceptions.json`.
 - [ ] The ZIP contains a single
       `ran-turnstile-for-jetpack-forms/` root and only paths named by
       `release-contents.txt`.
