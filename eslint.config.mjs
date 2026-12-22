@@ -1,6 +1,7 @@
 import ranWordPress from '@rocketsarenostalgic/quality-config/eslint/wordpress';
 
 export default [
+	{ ignores: ['dist/', 'vendor/'] },
 	...ranWordPress,
 	{
 		files: ['assets/**/*.js'],

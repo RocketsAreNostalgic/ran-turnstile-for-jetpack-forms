@@ -2,9 +2,9 @@
 
 Issue #30 audit baseline: `66f555aaf866e43cb6fea116bf7729203a30cb03`.
 
-PHPCS and PHPCBF share `phpcs.xml.dist`: the plugin entrypoint,
-`uninstall.php`, `includes/` and `tests/` use the same RAN WordPress rules, PHP 8.0+ compatibility target
-and narrowly scoped class-loader filename exceptions. The generated Admin Shell copy is checked by
+PHPCS and PHPCBF share `phpcs.xml.dist`: every PHP file outside `vendor/` and
+`node_modules/` uses the same RAN WordPress rules, PHP 8.0+ compatibility target, text domain and
+global prefixes. The generated Admin Shell copy is checked by
 its separate immutable-content contract; this slice changes neither its
 locked package reference nor its generated content. No PHP-CS-Fixer is configured.
 
@@ -36,15 +36,15 @@ fails if one of those addresses changes.
 ## Static analysis and remaining acceptance
 
 `composer analyze` is blocking PHPStan level 5 with an explicit PHP 8.0 target
-and 512 MB limit. Its direct roots cover the plugin entrypoint, `uninstall.php` and
-all PHP in `includes/`, including the shipped generated Admin Shell copy. The immutable
-Admin Shell parity gate remains separately required. Tests use WordPress/database
-execution and syntax/standards gates; they are not production analysis roots.
-The required source-coverage test expands the actual release allowlist and
-requires every shipped PHP file to fall under a direct PHPStan path. Its
-disposable negative fixture adds a root PHP file to a release manifest and
+and 1 GB limit. Its direct roots cover the plugin entrypoint, `uninstall.php`,
+all PHP in `includes/`, including the shipped generated Admin Shell copy, and all PHP in
+`tests/`, including the test configuration template. The immutable
+Admin Shell parity gate remains separately required.
+The required source-coverage test expands the actual release allowlist, lists
+the maintained PHP in the repository, and requires every file to fall under a direct PHPStan path. Its
+disposable negative fixture adds a root PHP file and
 proves that the file is rejected until the analysis scope is updated. A new
-file inside `includes/` is already covered by the recursive root.
+file inside `includes/` or `tests/` is already covered by the recursive roots.
 
 The locked WordPress 6.5-generation stubs supply symbols only. Analysis bootstrap
 constants model the runtime-derived plugin paths and WordPress duration constant
@@ -62,15 +62,18 @@ review/CI and formatter/exception evidence are recorded in issue #30.
 
 ## Formatter and exception acceptance
 
-The former blanket local filename severity overrides are replaced by exclusions
-for only the five existing class-loader paths. The locked shared RANWordPress
-profile currently also excludes these filename conventions; these local entries
-record the actual repository contract if shared policy later tightens. This
-change does not claim current filename enforcement absent from the shared profile.
-Existing loader paths and generated Admin Shell bytes remain unchanged.
+Class files are named after their class. The shared RANWordPress profile excludes
+the two WordPress filename rules for the whole ruleset, so this repository adds
+no filename exceptions of its own.
+
+`PrefixAllGlobals` has these exceptions, all for names this plugin doesn't choose:
+
+- `includes/generated/ran-admin-shell.php`: variables, because the generated view keeps its own prefix.
+- `tests/bootstrap.php`, `tests/phpstan/bootstrap.php` and `tests/wp-tests-config.php.template`:
+  constants that WordPress or its test library requires.
 
 The ordinary `test:quality` gate also runs Python 3 controls against the actual
-configured PHPCS/PHPCBF binaries: all three first-party roots reject formatting
+configured PHPCS/PHPCBF binaries: representative files from each first-party location reject formatting
 defects, the canonical fixer repairs them and repeated passes are byte-stable.
 No production source is mutated by these disposable-fixture tests. There is no
 parallel PHP formatter to retire; WordPress/database tests remain native gates.

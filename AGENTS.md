@@ -14,12 +14,13 @@ messages, branch names, release notes, source, and docs. Editing a post doesn't 
 - **Check before you commit or post.** Search the exact text for your home folder, login name, and
   local site names, then run this on it:
 
-  ```sh
-  grep -nE '/Users/|/home/|file://|t3-thread:|Local( |%20)Sites|/private/tmp|/var/folders|[A-Za-z]:\\|\.local([^[:alnum:]_-]|$)'
-  ```
+    ```sh
+    grep -nE '/Users/|/home/|file://|t3-thread:|Local( |%20)Sites|/private/tmp|/var/folders|[A-Za-z]:\\|\.local([^[:alnum:]_-]|$)'
+    ```
 
-  Don't go ahead until every match is gone or is a made-up example. Reviewers check the PR's title,
-  body, comments, and commit messages as well as the diff.
+    Don't go ahead until every match is gone or is a made-up example. Reviewers check the PR's title,
+    body, comments, and commit messages as well as the diff.
+
 - **If something is already public,** edit the post, or fix the file in a new commit. Never rewrite
   pushed history. Then tell the owner. Pass this rule on to every agent you brief.
 
@@ -69,16 +70,17 @@ validates the archive, refuses to overwrite an existing archive, and writes to
 
 This repository uses the RAN `wordpress-plugin` quality profile.
 
-- `ran/coding-standards` owns the organisation-wide PHP, WordPress Coding
+- `rocketsarenostalgic/coding-standards` owns the organisation-wide PHP, WordPress Coding
   Standards, and PHPCompatibility ancestry. This repository continues to own
-  its WordPress 6.5+ / PHP 8.0+ support range, source paths, text domain, and
-  justified filename exceptions.
+  its WordPress 6.5+ / PHP 8.0+ support range, source paths, text domain, global
+  prefixes, and justified exceptions.
 - `@rocketsarenostalgic/quality-config` owns shared WordPress ESLint, Prettier
-  and CSS Stylelint ancestry. This repository owns JavaScript/CSS source globs,
+  and CSS Stylelint ancestry. This repository owns lint and format exclusions,
   browser and Node globals, and the BEM element class-name exception used by
   its admin CSS. Generated `assets/ran-admin-shell.css` is excluded from frontend
   lint/format checks and remains protected by the immutable Composer parity gate.
-  New first-party CSS under `assets/` enters both linting and formatting.
+  ESLint and Prettier cover the whole repository apart from the paths in
+  `eslint.config.mjs` and `.prettierignore`; Stylelint covers CSS under `assets/`.
 - `composer check` is the deterministic standards, PHP syntax, syntax-regression and static-analysis contract consumed
   by the shared baseline. WordPress integration PHPUnit remains repository-owned.
 - `pnpm check` is the deterministic package-managed JavaScript/formatting quality

@@ -10,3 +10,8 @@ languages/*.pot
 
 # Generated from the immutable Admin Shell dependency; checked by Composer parity.
 assets/ran-admin-shell.css
+includes/generated/ran-admin-shell.provenance.json
+
+# Workflows keep the two-space indentation set in .editorconfig; the release
+# boundary test matches that text exactly.
+.github/workflows/
