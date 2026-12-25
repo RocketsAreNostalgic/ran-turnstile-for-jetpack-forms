@@ -120,6 +120,12 @@ final class Turnstile {
 			return $is_spam;
 		}
 
+		// Jetpack 15.3 and earlier run this filter again on saved messages when an
+		// administrator presses "Check for spam". Those have no token to verify.
+		if ( doing_action( 'wp_ajax_grunion_recheck_queue' ) ) {
+			return $is_spam;
+		}
+
 		$context = self::get_submitted_form_context();
 
 		if ( ! self::should_protect_form( $context['form_id'], $context['form_hash'], 'submission' ) ) {

@@ -368,6 +368,44 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( 0, $requests );
 	}
 
+	/** Jetpack 15.3 and earlier recheck saved messages, which have no token, without losing them to spam. */
+	public function test_spam_recheck_leaves_saved_messages_to_later_spam_filters() {
+		$this->configure_enabled_plugin();
+		$akismet_reply = false;
+		$results       = array();
+		add_filter(
+			'jetpack_contact_form_is_spam',
+			static function ( $is_spam ) use ( &$akismet_reply ) {
+				return is_wp_error( $is_spam ) ? $is_spam : $akismet_reply;
+			}
+		);
+		remove_all_actions( 'wp_ajax_grunion_recheck_queue' );
+		add_action(
+			'wp_ajax_grunion_recheck_queue',
+			static function () use ( &$results ) {
+				$results[] = apply_filters( 'jetpack_contact_form_is_spam', false, array( 'recheck_reason' => 'recheck_queue' ) );
+			}
+		);
+
+		do_action( 'wp_ajax_grunion_recheck_queue' );
+		$akismet_reply = true;
+		do_action( 'wp_ajax_grunion_recheck_queue' );
+
+		$this->assertSame( array( false, true ), $results );
+	}
+
+	/** Submitted values cannot make a new message look like a recheck. */
+	public function test_recheck_values_do_not_bypass_verification() {
+		$this->configure_enabled_plugin();
+		$this->prepare_submission();
+		$_POST['action'] = 'grunion_recheck_queue';
+
+		$result = Turnstile::validate_submission( false, array( 'recheck_reason' => 'recheck_queue' ) );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'ran_turnstile_for_jetpack_forms_missing', $result->get_error_code() );
+	}
+
 	/** Successful validation sends a valid remote IP and preserves false state. */
 	public function test_validation_success_includes_valid_remote_ip() {
 		$this->configure_enabled_plugin();
