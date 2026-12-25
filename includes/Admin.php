@@ -305,7 +305,7 @@ final class Admin {
 		<?php
 	}
 
-	/** Run health action. */
+	/** Run the health check, then return to the section that shows its result. */
 	public static function run_health_check() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to run this health check.', 'ran-turnstile-for-jetpack-forms' ) );
@@ -317,7 +317,7 @@ final class Admin {
 		$health['settings_hash'] = Settings::get_health_hash();
 
 		set_transient( self::HEALTH_TRANSIENT_PREFIX . get_current_user_id(), $health, 10 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::PAGE_SLUG . '&ran_turnstile_health=1' ) );
+		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::PAGE_SLUG . '&tab=settings#ran-turnstile-troubleshooting' ) );
 		exit;
 	}
 
