@@ -113,8 +113,9 @@ and [Automattic Terms of Service](https://wordpress.com/tos/).
 
 == Screenshots ==
 
-1. Site-wide Turnstile settings and the safe troubleshooting panel, using a
-   public local test site key and no production credentials.
+1. A protected Jetpack form with the recommended setting. The check appears only when Cloudflare needs the visitor to do something.
+2. The same form with "Always show the Turnstile widget" turned on.
+3. The settings page, with the result of a health check. The keys are Cloudflare's public test keys.
 
 == Installation ==
 

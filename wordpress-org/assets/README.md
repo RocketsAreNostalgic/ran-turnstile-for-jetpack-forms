@@ -13,8 +13,13 @@ from the dated original study at
 - `banner-772x250.png` — standard directory banner
 - `icon-256x256.png` — high-resolution directory icon
 - `icon-128x128.png` — standard directory icon
-- `screenshot-1.png` — settings and safe troubleshooting panel, using a public
-  local test site key and no production credentials
+- `screenshot-1.png` — a protected form with the recommended setting
+- `screenshot-2.png` — the same form with the widget always shown
+- `screenshot-3.png` — the settings page and a health check result
+
+The screenshots show a made-up site using Cloudflare's public test keys, which
+is why the widget says "For testing only". Their captions are in `readme.txt`,
+under **Screenshots**, in the same order.
 
 The retained drafts are original RocketAreNostalgic artwork in the site's
 retro-futurist, 1950s science-fiction cover-inspired visual language. They do
