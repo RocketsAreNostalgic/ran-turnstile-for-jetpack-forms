@@ -198,10 +198,12 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( 1, substr_count( $html, '<h1 ' ) );
 		$this->assertStringContainsString( 'class="ran-admin-shell', $html );
 		$this->assertStringContainsString( 'RAN Turnstile for Jetpack Forms', $html );
-		$this->assertStringContainsString( 'Protect your Jetpack forms with Cloudflare Turnstile.', $html );
+		$this->assertStringContainsString( 'ran-admin-shell--inverse', $html );
+		$this->assertSame( 1, substr_count( $html, 'wp-header-end' ) );
+		$this->assertLessThan( strpos( $html, 'class="ran-admin-shell ' ), strpos( $html, 'wp-header-end' ) );
 		$this->assertStringContainsString( 'ran-admin-shell__logo', $html );
 		$this->assertStringContainsString( 'assets/ran-turnstile-mark.svg', $html );
-		$this->assertStringContainsString( 'width="54" height="54" alt="" aria-hidden="true"', $html );
+		$this->assertStringContainsString( 'width="32" height="32" alt="" aria-hidden="true"', $html );
 		$this->assertStringNotContainsString( 'ran-admin-shell__background', $html );
 		$this->assertStringContainsString( 'ran-admin-shell__navigation', $html );
 		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
