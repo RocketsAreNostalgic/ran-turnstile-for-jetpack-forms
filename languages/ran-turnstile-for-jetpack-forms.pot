@@ -324,22 +324,22 @@ msgstr ""
 msgid "Cloudflare accepted the configured key pair and token."
 msgstr ""
 
-#: includes/Turnstile.php:130
+#: includes/Turnstile.php:136
 msgid "This form has more than one Turnstile integration configured. Please contact the site administrator."
 msgstr ""
 
-#: includes/Turnstile.php:134
+#: includes/Turnstile.php:140
 msgid "Verification is not configured correctly. Please contact the site administrator."
 msgstr ""
 
-#: includes/Turnstile.php:154
+#: includes/Turnstile.php:160
 msgid "Verification is required. Please try again."
 msgstr ""
 
-#: includes/Turnstile.php:177
+#: includes/Turnstile.php:183
 msgid "Verification could not be completed. Please try again."
 msgstr ""
 
-#: includes/Turnstile.php:186
+#: includes/Turnstile.php:192
 msgid "Verification failed. Please try again."
 msgstr ""
