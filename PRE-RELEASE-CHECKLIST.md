@@ -53,7 +53,8 @@ sh scripts/build-release.sh
       the repository manifest stays in the exact Quality artifact as CI evidence.
 - [ ] Install and activate the ZIP in a clean WordPress installation with the
       supported Jetpack version active. Confirm activation produces no PHP
-      notices or fatal errors and **Settings > RAN Turnstile** is available.
+      notices or fatal errors and **Settings > RAN Turnstile for Jetpack Forms** is
+      available.
 
 ## Cloudflare credentials and widget behaviour
 

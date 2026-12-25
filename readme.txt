@@ -1,6 +1,6 @@
 === RAN Turnstile for Jetpack Forms ===
 Contributors: rocketsarenostalgic
-Tags: cloudflare, turnstile, jetpack, forms, spam
+Tags: turnstile, jetpack forms, contact form, anti-spam, captcha
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
@@ -10,107 +10,105 @@ X-Release-Please-End: x-release-please-end
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Protect every Jetpack form with one straightforward Cloudflare Turnstile setup.
+Stops spam bots with Cloudflare Turnstile on every Jetpack form on your site. Add your keys once, and new forms are covered too.
 
 == Description ==
 
-RAN Turnstile for Jetpack Forms adds Cloudflare Turnstile to every Jetpack form
-on a site. Configure your keys once, enable protection, and visitors receive a
-lightweight check only when Cloudflare decides one is needed. Jetpack continues
-to handle the form itself and its normal notifications.
+If your site has a contact form, sooner or later the bots will find it. The junk lands in the same inbox as the messages you care about, and someone has to sort through it.
 
-It is deliberately a site-wide on/off integration: there is no per-page or
-per-form selection in the admin UI. The plugin includes:
+RAN Turnstile for Jetpack Forms puts Cloudflare Turnstile in front of every Jetpack form on your site. Most visitors won't have to do anything, because the check only appears when Cloudflare wants a closer look. It suits any site that already uses Jetpack for its forms, from a one-page business site to a network of them. Add your Cloudflare keys once, and any form you add later is covered too.
 
-* protection for every rendered Jetpack form;
-* an interaction-only widget by default, with an optional always-visible mode;
-* a focused settings screen, local test-key setup, and troubleshooting
-  diagnostics; and
-* compatibility with Jetpack's later blocklist and Akismet checks.
+= What your visitors see =
 
-The plugin validates the Turnstile token before Jetpack accepts the submission.
-It does not replace Jetpack's form processing, notification, or spam controls.
+Suppose someone fills in your booking inquiry form. Turnstile checks their browser in the background, and they press Send as usual. If Cloudflare isn't sure about them, a box to tick appears at the bottom of the form. There are no pictures to pick out or letters to read.
 
-The Cloudflare script loads only when a protected form renders. Server-side
-validation uses a plugin-specific response field and runs before Jetpack's
-later blocklist and Akismet checks. Akismet can remain enabled: Turnstile checks
-the interaction, while Akismet evaluates the submitted content.
+If the check fails, they see a message asking them to try again.
 
-After a failed Jetpack AJAX submission, the browser resets only that form's
-plugin-owned widget so a retry receives a fresh single-use token.
+= What stays the same =
 
-Frontend widgets default to showing only when Cloudflare requires visitor
-interaction. Settings > RAN Turnstile contains one optional "Always show the
-Turnstile widget" checkbox. It affects only frontend appearance; the widget
-mode remains attached to the site key in Cloudflare, and the troubleshooting
-widget remains visible. Execution, retry, refresh, language, and theme retain
-their automatic defaults.
+Jetpack still runs the form, sends your notifications and saves the responses. You don't need to rebuild your forms or add anything to them.
 
-Two Turnstile integrations should not own the same form. When this plugin sees
-an existing Turnstile widget in Jetpack's rendered form HTML, it does not render
-a second widget and fails the submission closed with a configuration error. A
-developer can exclude that form with the documented filter and let the other
-integration own it.
+If you use Akismet, keep it on. Turnstile looks at who is sending the form, and Akismet looks at what they wrote. A bot that Turnstile stops never gets as far as Akismet.
 
-= Excluding a form in code =
+= Settings =
 
-There is intentionally no exclusion UI. The
-`ran_turnstile_for_jetpack_forms_should_protect_form` filter receives the
-default boolean decision and a context array:
+You turn protection on for the whole site, and that's usually all there is to do. You can also:
 
-`add_filter( 'ran_turnstile_for_jetpack_forms_should_protect_form', function ( $protect, $context ) { return 'my-stable-form-hash' === $context['form_hash'] ? false : $protect; }, 10, 2 );`
+* show the Turnstile box on every form all the time, if you'd like visitors to see that it's protected.
+* run a health check, which tests your keys with Cloudflare without sending a message.
+* use Cloudflare's test keys while you build a site. The plugin gives you a pair that lets everything through, and won't use that pair on a live site.
 
-The context contains `phase` (`render` or `submission`), `form_id`, `form_hash`,
-and a numeric `post_id` when available. The callback must make the same
-deterministic decision in both phases, preferably from the stable form ID or
-hash. Return `false` for a form that another Turnstile integration owns.
+= What you need =
 
-= Overriding widget appearance in code =
+You need Jetpack with its forms turned on, and a free Cloudflare account. Your site doesn't have to use Cloudflare for anything else.
 
-The `ran_turnstile_for_jetpack_forms_widget_appearance` filter receives the
-default appearance and a context containing `form_id` and `form_hash`. It may
-return only `always` or `interaction-only`. It affects frontend appearance only
-and is not applied to the always-visible troubleshooting widget.
-
-= Multisite and removal =
-
-The plugin works on a multisite network. Each site has its own settings, and
-protection stays off on a site until you add its keys and turn it on. Keys set in
-`wp-config.php` apply to every site. To activate it for the whole network,
-network-activate Jetpack first.
-
-Deleting the plugin removes its saved settings and keys, on every site if you use
-a network. Keys in `wp-config.php` stay until you remove them.
-
-== External services ==
-
-This plugin uses Cloudflare Turnstile to verify whether a form submission is
-likely to come from a human. It loads Cloudflare's Turnstile `api.js` in the
-visitor's browser and sends the resulting verification token, together with the
-validated visitor IP address when available, to Cloudflare's Siteverify API.
-
-See the [Cloudflare Turnstile documentation](https://developers.cloudflare.com/turnstile/),
-[Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/), and
-[Cloudflare Terms](https://www.cloudflare.com/website-terms/).
-
-Jetpack Forms is required. Jetpack may process or store form submissions under
-its own terms; see the [Jetpack Privacy Center](https://jetpack.com/support/privacy/)
-and [Automattic Terms of Service](https://wordpress.com/tos/).
-
-== Screenshots ==
-
-1. A protected Jetpack form with the recommended setting. The check appears only when Cloudflare needs the visitor to do something.
-2. The same form with "Always show the Turnstile widget" turned on.
-3. The settings page, with the result of a health check. The keys are Cloudflare's public test keys.
+This plugin only covers Jetpack forms. If you want Turnstile on your login page, WooCommerce or another form plugin, you'll need something else.
 
 == Installation ==
 
-1. Activate RAN Turnstile for Jetpack Forms.
-2. Open Settings > RAN Turnstile.
-3. Configure the Cloudflare keys and enable site-wide protection.
-4. Leave Always show the Turnstile widget off for the recommended
-   interaction-only frontend, or enable it for a persistently visible widget.
-5. Run the health check and test an accepted and rejected submission.
+1. Install and activate Jetpack, and turn on its forms.
+2. In **Plugins → Add Plugin**, search for "RAN Turnstile for Jetpack Forms", then install and activate it.
+3. In your Cloudflare account, open **Turnstile** and add your site. Cloudflare gives you a site key and a secret key.
+4. In WordPress, open **Settings → RAN Turnstile for Jetpack Forms**. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there.
+5. Run the health check, then send yourself a message from a form on your site. Jetpack's form preview skips the check, so it won't tell you if this is working.
+
+== Frequently Asked Questions ==
+
+= Is Turnstile free? =
+
+Cloudflare has a free plan, with no limit on the number of checks. When this was written, it covered up to 20 sets of keys, each for up to 10 website addresses.
+
+= Will it stop all spam? =
+
+No. It's there to stop bots. It won't stop a person who fills in your form by hand, so it's worth keeping Akismet for those.
+
+= Can I leave one form out? =
+
+Not in the settings. A developer can leave a form out with the `ran_turnstile_for_jetpack_forms_should_protect_form` filter.
+
+= What if another plugin already adds Turnstile to my Jetpack forms? =
+
+Use one or the other. If this plugin finds another Turnstile box on a form, it doesn't add a second one, and the form won't accept messages until you turn one of them off.
+
+= What happens if Cloudflare can't be reached? =
+
+The message isn't sent, and the visitor is asked to try again. The same goes for visitors with JavaScript turned off, so it's worth putting an email address or phone number on your contact page.
+
+= Does it work with RAN EmailOctopus for Jetpack Forms? =
+
+Yes. Turnstile checks the visitor first, and then EmailOctopus handles the newsletter signup.
+
+= Can I keep my keys out of the database? =
+
+Yes. Set `RAN_TURNSTILE_FOR_JETPACK_FORMS_SITE_KEY` and `RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY` in `wp-config.php`.
+
+= Does it work on multisite? =
+
+Yes. Each site has its own settings, and protection is off until you turn it on there. Keys in `wp-config.php` apply to every site. To activate the plugin for the whole network, activate Jetpack for the network first.
+
+= What happens to my settings if I delete the plugin? =
+
+They're removed, on every site if you use a network. Keys in `wp-config.php` stay until you remove them.
+
+== External services ==
+
+This plugin uses Cloudflare Turnstile to check whether a visitor is likely to be a person.
+
+* **When a page shows a protected form,** the visitor's browser loads Turnstile from Cloudflare.
+* **When they send the form,** your site sends Cloudflare your secret key, the result of that check and, if it's available, the visitor's IP address. The plugin doesn't send Cloudflare what they wrote.
+* **When you open the plugin's settings with protection on,** your own browser loads Turnstile too, ready for the health check. Running the check sends Cloudflare the same details for you.
+
+You may need to mention this in your privacy policy. See Cloudflare's [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/) and [Terms](https://www.cloudflare.com/website-terms/).
+
+Jetpack handles the form itself under its own terms. See the [Jetpack Privacy Center](https://jetpack.com/support/privacy/) and [Automattic's Terms of Service](https://wordpress.com/tos/).
+
+This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/). It isn't affiliated with Cloudflare, Automattic or Jetpack. We also make [other WordPress plugins](https://wordpress.org/plugins/author/rocketsarenostalgic/).
+
+== Screenshots ==
+
+1. A booking inquiry form as most visitors see it, with nothing extra to do.
+2. The same form when Cloudflare asks the visitor to tick a box. The red label is there because this picture uses Cloudflare's test keys.
+3. The settings, with a health check that has passed. The keys are Cloudflare's public test keys.
 
 == Changelog ==
 
