@@ -196,11 +196,13 @@ final class Admin {
 		$footer_author_url = is_string( $footer_headers['author_uri'] ?? null ) ? trim( $footer_headers['author_uri'] ) : '';
 		$ran_admin_shell   = array(
 			'name'             => __( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
-			'strapline'        => __( 'Protect your Jetpack forms with Cloudflare Turnstile.', 'ran-turnstile-for-jetpack-forms' ),
+			'color_scheme'     => 'inverse',
+			'home_url'         => $page_url,
+			'strapline'        => __( 'Rockets Are Nostalgic', 'ran-turnstile-for-jetpack-forms' ),
 			'logo'             => array(
 				'url'    => RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-turnstile-mark.svg',
-				'width'  => 54,
-				'height' => 54,
+				'width'  => 32,
+				'height' => 32,
 			),
 			'navigation_label' => __( 'RAN Turnstile', 'ran-turnstile-for-jetpack-forms' ),
 			'navigation'       => array(
@@ -217,6 +219,7 @@ final class Admin {
 			),
 		);
 		?>
+		<div class="ran-admin-shell-notices"><hr class="wp-header-end"></div>
 		<?php include RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR . 'includes/generated/ran-admin-shell.php'; ?>
 		<div class="wrap">
 			<?php if ( 'overview' === $active_tab ) : ?>
