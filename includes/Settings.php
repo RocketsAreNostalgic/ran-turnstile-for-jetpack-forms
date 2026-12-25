@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin settings and migration.
+ * Plugin settings.
  *
  * @package RAN_Turnstile_For_Jetpack_Forms
  */
@@ -17,12 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Settings {
 	/** Independent settings option. */
 	const OPTION_NAME = 'ran_turnstile_for_jetpack_forms_settings';
-
-	/** Source option used only for a non-destructive first-run import. */
-	const OCTOPUS_OPTION_NAME = 'ran_octopus_forms_settings';
-
-	/** Source plugin basename used by the runtime conflict guard. */
-	const OCTOPUS_PLUGIN_BASENAME = 'ran-octopus-forms/ran-octopus-forms.php';
 
 	/** Cloudflare always-pass visible test site key. */
 	const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
@@ -48,37 +42,6 @@ final class Settings {
 			'turnstile_site_key'       => '',
 			'turnstile_secret_key'     => '',
 		);
-	}
-
-	/**
-	 * Import only Turnstile-related values from RAN Octopus Forms once.
-	 *
-	 * The original option is never updated or deleted.
-	 *
-	 * @return bool Whether an option was imported.
-	 */
-	public static function migrate_from_octopus() {
-		if ( false !== get_option( self::OPTION_NAME, false ) ) {
-			return false;
-		}
-
-		$source = get_option( self::OCTOPUS_OPTION_NAME, false );
-
-		if ( ! is_array( $source ) ) {
-			return false;
-		}
-
-		$settings = self::get_defaults();
-
-		foreach ( array_keys( $settings ) as $key ) {
-			if ( array_key_exists( $key, $source ) ) {
-				$settings[ $key ] = $source[ $key ];
-			}
-		}
-
-		$settings = self::sanitize_values( $settings, self::get_defaults() );
-
-		return add_option( self::OPTION_NAME, $settings, '', false );
 	}
 
 	/**
@@ -112,20 +75,8 @@ final class Settings {
 	 * @return array<string,mixed>
 	 */
 	public static function sanitize( $input ) {
-		$input   = is_array( $input ) ? $input : array();
-		$current = self::get_all();
-
-		return self::sanitize_values( $input, $current );
-	}
-
-	/**
-	 * Sanitize a complete value set without issuing Settings API errors.
-	 *
-	 * @param array<string,mixed> $input   Input values.
-	 * @param array<string,mixed> $current Existing values.
-	 * @return array<string,mixed>
-	 */
-	private static function sanitize_values( $input, $current ) {
+		$input    = is_array( $input ) ? $input : array();
+		$current  = self::get_all();
 		$settings = self::get_defaults();
 
 		$settings['turnstile_enabled']        = empty( $input['turnstile_enabled'] ) ? 0 : 1;
@@ -208,19 +159,5 @@ final class Settings {
 	/** Whether runtime rendering/validation is fully configured. */
 	public static function can_use_turnstile() {
 		return self::is_turnstile_enabled() && self::has_turnstile_keys() && ! self::blocks_turnstile_test_keys();
-	}
-
-	/**
-	 * Whether the old plugin is active with its Turnstile feature enabled.
-	 *
-	 * @return bool
-	 */
-	public static function has_legacy_runtime_conflict() {
-		$active_plugins         = (array) get_option( 'active_plugins', array() );
-		$network_active_plugins = array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) );
-		$legacy                 = get_option( self::OCTOPUS_OPTION_NAME, array() );
-		$is_active              = in_array( self::OCTOPUS_PLUGIN_BASENAME, $active_plugins, true ) || in_array( self::OCTOPUS_PLUGIN_BASENAME, $network_active_plugins, true );
-
-		return $is_active && is_array( $legacy ) && ! empty( $legacy['turnstile_enabled'] );
 	}
 }

@@ -35,7 +35,6 @@ final class Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
-		add_action( 'admin_notices', array( __CLASS__, 'render_conflict_notice' ) );
 		add_action( 'admin_post_ran_turnstile_for_jetpack_forms_run_health_check', array( __CLASS__, 'run_health_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_FILE ), array( __CLASS__, 'plugin_action_links' ) );
 	}
@@ -78,23 +77,6 @@ final class Admin {
 		return $links;
 	}
 
-	/**
-	 * Warn when the source plugin would duplicate protection.
-	 *
-	 * @return void
-	 */
-	public static function render_conflict_notice() {
-		if ( ! current_user_can( 'manage_options' ) || ! Settings::has_legacy_runtime_conflict() ) {
-			return;
-		}
-		?>
-		<div class="notice notice-error">
-			<p><strong><?php esc_html_e( 'RAN Turnstile is paused to prevent duplicate widgets.', 'ran-turnstile-for-jetpack-forms' ); ?></strong></p>
-			<p><?php esc_html_e( 'RAN Octopus Forms is active with its Turnstile feature enabled. Disable Turnstile in RAN Octopus Forms before enabling this plugin’s runtime protection.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
-		</div>
-		<?php
-	}
-
 	/** Return the selected shell tab, defaulting invalid input to Overview. */
 	private static function get_active_tab() {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view selection.
@@ -111,7 +93,7 @@ final class Admin {
 		wp_enqueue_style( self::SHELL_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-admin-shell.css', array(), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::ADMIN_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/admin.css', array( self::SHELL_STYLE_HANDLE ), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
 
-		if ( 'settings' !== self::get_active_tab() || ! Settings::can_use_turnstile() || Settings::has_legacy_runtime_conflict() ) {
+		if ( 'settings' !== self::get_active_tab() || ! Settings::can_use_turnstile() ) {
 			return;
 		}
 
@@ -225,10 +207,6 @@ final class Admin {
 			<?php if ( 'overview' === $active_tab ) : ?>
 				<?php self::render_overview(); ?>
 			<?php else : ?>
-				<?php if ( Settings::has_legacy_runtime_conflict() ) : ?>
-				<div class="notice notice-error inline"><p><?php esc_html_e( 'Runtime protection is paused because RAN Octopus Forms still has Turnstile enabled. Disable the old feature before cutover; otherwise both plugins would render and validate a widget.', 'ran-turnstile-for-jetpack-forms' ); ?></p></div>
-			<?php endif; ?>
-
 			<form id="ran-turnstile-settings" class="ran-turnstile-settings-form" method="post" action="options.php">
 				<?php settings_fields( 'ran_turnstile_for_jetpack_forms' ); ?>
 				<fieldset class="postbox ran-turnstile-fieldset">
@@ -277,7 +255,7 @@ final class Admin {
 					<form id="ran-turnstile-for-jetpack-forms-health-check-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="ran_turnstile_for_jetpack_forms_run_health_check" />
 						<?php wp_nonce_field( 'ran_turnstile_for_jetpack_forms_run_health_check' ); ?>
-						<?php if ( Settings::can_use_turnstile() && ! Settings::has_legacy_runtime_conflict() ) : ?>
+						<?php if ( Settings::can_use_turnstile() ) : ?>
 							<div class="ran-turnstile-health-actions">
 								<input id="ran-turnstile-for-jetpack-forms-run-health-check" class="button button-secondary button-hero" type="submit" value="<?php echo esc_attr__( 'Run health check', 'ran-turnstile-for-jetpack-forms' ); ?>" />
 								<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( Settings::get_turnstile_site_key() ); ?>" data-appearance="always" data-callback="ranTurnstileForJetpackFormsReady" data-expired-callback="ranTurnstileForJetpackFormsExpired" data-timeout-callback="ranTurnstileForJetpackFormsExpired"></div>

@@ -18,9 +18,6 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		delete_option( Settings::OPTION_NAME );
-		delete_option( Settings::OCTOPUS_OPTION_NAME );
-		delete_site_option( 'active_sitewide_plugins' );
-		update_option( 'active_plugins', array() );
 		$GLOBALS['wp_settings_errors'] = array();
 		$_GET                          = array();
 		$_POST                         = array();
@@ -50,7 +47,6 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_environment_type' );
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_should_protect_form' );
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_widget_appearance' );
-		delete_site_option( 'active_sitewide_plugins' );
 		wp_dequeue_script( Turnstile::CLIENT_SCRIPT_HANDLE );
 		wp_deregister_script( Turnstile::CLIENT_SCRIPT_HANDLE );
 		wp_dequeue_script( Turnstile::SCRIPT_HANDLE );
@@ -63,39 +59,6 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		wp_deregister_style( Admin::ADMIN_STYLE_HANDLE );
 		set_current_screen( 'front' );
 		parent::tear_down();
-	}
-
-	/** Migration copies only relevant values and preserves the source. */
-	public function test_migration_copies_turnstile_settings_without_mutating_source() {
-		$source = array(
-			'contact_page_id'      => 123,
-			'turnstile_enabled'    => 1,
-			'turnstile_site_key'   => ' site-key ',
-			'turnstile_secret_key' => ' secret-key ',
-			'emailoctopus_list_id' => 'must-not-migrate',
-		);
-		update_option( Settings::OCTOPUS_OPTION_NAME, $source );
-
-		$this->assertTrue( Settings::migrate_from_octopus() );
-		$this->assertSame( $source, get_option( Settings::OCTOPUS_OPTION_NAME ) );
-		$this->assertSame(
-			array(
-				'turnstile_enabled'        => 1,
-				'turnstile_always_visible' => 0,
-				'turnstile_site_key'       => 'site-key',
-				'turnstile_secret_key'     => 'secret-key',
-			),
-			get_option( Settings::OPTION_NAME )
-		);
-	}
-
-	/** Existing new settings always win over later source changes. */
-	public function test_migration_does_not_overwrite_existing_option() {
-		update_option( Settings::OPTION_NAME, array( 'turnstile_site_key' => 'new' ) );
-		update_option( Settings::OCTOPUS_OPTION_NAME, array( 'turnstile_site_key' => 'old' ) );
-
-		$this->assertFalse( Settings::migrate_from_octopus() );
-		$this->assertSame( 'new', get_option( Settings::OPTION_NAME )['turnstile_site_key'] );
 	}
 
 	/** Obsolete page targeting remains harmless for an upgraded installation. */
@@ -574,24 +537,6 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 
 		$this->assertTrue( Settings::blocks_turnstile_test_keys() );
 		$this->assertFalse( Settings::can_use_turnstile() );
-	}
-
-	/** Old active protection is detected without calling old plugin code. */
-	public function test_legacy_runtime_conflict_is_detected() {
-		update_option( 'active_plugins', array( Settings::OCTOPUS_PLUGIN_BASENAME ) );
-		update_option( Settings::OCTOPUS_OPTION_NAME, array( 'turnstile_enabled' => 1 ) );
-
-		$this->assertTrue( Settings::has_legacy_runtime_conflict() );
-	}
-
-	/** A network-active legacy plugin is also a duplicate runtime. */
-	public function test_network_active_legacy_runtime_conflict_is_detected() {
-		update_site_option( 'active_sitewide_plugins', array( Settings::OCTOPUS_PLUGIN_BASENAME => time() ) );
-		update_option( Settings::OCTOPUS_OPTION_NAME, array( 'turnstile_enabled' => 1 ) );
-
-		$this->assertTrue( Settings::has_legacy_runtime_conflict() );
-
-		delete_site_option( 'active_sitewide_plugins' );
 	}
 
 	/** Running the health check returns to the tab and section that show its result. */
