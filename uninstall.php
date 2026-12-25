@@ -3,8 +3,8 @@
  * Remove this plugin's saved settings, including the Turnstile secret key.
  *
  * WordPress runs this once when the plugin is deleted, so a network needs every
- * site cleared here. Settings from the former RAN Octopus Forms plugin and keys
- * set in wp-config.php don't belong to this file and stay in place.
+ * site cleared here. Keys set in wp-config.php don't belong to this file and stay
+ * in place.
  *
  * @package RAN_Turnstile_For_Jetpack_Forms
  */
