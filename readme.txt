@@ -54,7 +54,7 @@ integration own it.
 
 Turnstile was originally bundled in RAN Octopus Forms. It now lives only in
 this plugin; the EmailOctopus connector has been renamed RAN EmailOctopus for
-Jetpack Forms. A runtime conflict guard prevents duplicate behaviour if an
+Jetpack Forms. A runtime conflict guard prevents duplicate behavior if an
 older copy of the bundled plugin remains active during an upgrade.
 
 On first activation, if this plugin has no settings option, it imports only

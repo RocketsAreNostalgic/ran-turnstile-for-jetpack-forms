@@ -1,7 +1,7 @@
 # External services and third-party dependencies
 
 This file records the plugin's runtime integrations and relevant data flow. It
-is a technical inventory, not a legal determination. Provider behaviour and
+is a technical inventory, not a legal determination. Provider behavior and
 policies can change; site operators should review the providers' current
 documentation for their own configuration.
 
@@ -46,7 +46,7 @@ returns its validation result through Jetpack's
 `jetpack_contact_form_is_spam` filter. It reads Jetpack's submitted form ID and
 form hash to keep render-time and submission-time decisions aligned. It does
 not independently send form field values to Jetpack or replace Jetpack's own
-storage, notification, or spam-processing behaviour.
+storage, notification, or spam-processing behavior.
 
 Jetpack features and site configuration determine any additional Jetpack or
 Automattic service requests. Those requests are outside this plugin's direct

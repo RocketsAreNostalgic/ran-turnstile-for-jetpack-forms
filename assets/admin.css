@@ -102,6 +102,16 @@
 	width: 100%;
 }
 
+/* Floating the legend takes it off the fieldset's top border, where browsers draw it by default. */
+.ran-turnstile-fieldset > legend.hndle {
+	float: left;
+	margin-bottom: 13px;
+}
+
+.ran-turnstile-fieldset > .inside {
+	clear: both;
+}
+
 .ran-turnstile-field {
 	margin: 0 0 20px;
 }

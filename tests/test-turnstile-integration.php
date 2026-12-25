@@ -592,6 +592,42 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		delete_site_option( 'active_sitewide_plugins' );
 	}
 
+	/** Running the health check returns to the tab and section that show its result. */
+	public function test_health_check_returns_to_its_result() {
+		$this->configure_enabled_plugin();
+		$body = null;
+		$this->mock_cloudflare_success( $body );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_POST    = array(
+			'_wpnonce'              => wp_create_nonce( 'ran_turnstile_for_jetpack_forms_run_health_check' ),
+			'cf-turnstile-response' => 'token',
+		);
+		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Test request mirrors the nonce-protected POST.
+		$stop     = static function ( $location ) {
+			throw new RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test-only signal, never printed.
+		};
+		add_filter( 'wp_redirect', $stop );
+
+		$location = '';
+		try {
+			Admin::run_health_check();
+		} catch ( RuntimeException $redirect ) {
+			$location = $redirect->getMessage();
+		}
+		remove_filter( 'wp_redirect', $stop );
+		$_REQUEST = array();
+
+		wp_parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
+		$this->assertSame( Admin::PAGE_SLUG, $query['page'] );
+		$_GET = $query;
+		ob_start();
+		Admin::render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Latest result:', $html );
+		$this->assertStringContainsString( 'id="' . wp_parse_url( $location, PHP_URL_FRAGMENT ) . '"', $html );
+	}
+
 	/** Health check reports global scope and the isolated Jetpack runtime accurately. */
 	public function test_health_check_reports_global_coverage_and_disabled_turnstile() {
 		$result   = HealthCheck::run();
