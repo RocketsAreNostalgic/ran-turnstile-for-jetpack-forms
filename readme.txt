@@ -28,7 +28,9 @@ If the check fails, they see a message asking them to try again.
 
 Jetpack still runs the form, sends your notifications and saves the responses. You don't need to rebuild your forms or add anything to them.
 
-If you use Akismet, keep it on. Turnstile looks at who is sending the form, and Akismet looks at what they wrote. A bot that Turnstile stops never gets as far as Akismet.
+If you use Akismet, keep it on. The two do different jobs. Turnstile checks whether a bot is sending the form. Akismet checks the message for spam, using what was written and details such as the sender's email and IP address. Turnstile goes first, so a message it refuses never reaches Akismet.
+
+Akismet is a separate plugin with its own plan. You don't need it to use this one.
 
 = Settings =
 
@@ -72,7 +74,7 @@ Use one or the other. If this plugin finds another Turnstile box on a form, it d
 
 = What happens if Cloudflare can't be reached? =
 
-The message isn't sent, and the visitor is asked to try again. The same goes for visitors with JavaScript turned off, so it's worth putting an email address or phone number on your contact page.
+The message isn't sent, and the visitor is asked to try again. Visitors with JavaScript turned off can't send the form either, and they may not see a message explaining why. It's worth putting an email address or phone number on your contact page.
 
 = Does it work with RAN EmailOctopus for Jetpack Forms? =
 
