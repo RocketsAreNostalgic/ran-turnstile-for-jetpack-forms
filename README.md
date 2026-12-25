@@ -104,7 +104,9 @@ Turnstile script. On submission, the plugin sends the Turnstile response token
 and, when available and valid, the visitor's IP address to Cloudflare for
 verification.
 
-The health check contacts Cloudflare only when an administrator runs it.
+When protection is on, opening the settings tab loads the Turnstile script in the
+administrator's browser. Running the health check then sends its response token to
+Cloudflare in the same way.
 
 See [THIRD-PARTY.md](THIRD-PARTY.md) for the dependency and external-service
 inventory.

@@ -14,7 +14,7 @@ from the dated original study at
 - `icon-256x256.png` — high-resolution directory icon
 - `icon-128x128.png` — standard directory icon
 - `screenshot-1.png` — a protected form with the recommended setting
-- `screenshot-2.png` — the same form with the widget always shown
+- `screenshot-2.png` — the same form with the Turnstile box showing
 - `screenshot-3.png` — the settings page and a health check result
 
 The screenshots show a made-up site using Cloudflare's public test keys, which

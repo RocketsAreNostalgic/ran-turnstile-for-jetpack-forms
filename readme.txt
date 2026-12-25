@@ -36,7 +36,7 @@ You turn protection on for the whole site, and that's usually all there is to do
 
 * show the Turnstile box on every form all the time, if you'd like visitors to see that it's protected.
 * run a health check, which tests your keys with Cloudflare without sending a message.
-* use Cloudflare's test keys while you build a site. The ones that let everything through are blocked on a live site.
+* use Cloudflare's test keys while you build a site. The plugin gives you a pair that lets everything through, and won't use that pair on a live site.
 
 = What you need =
 
@@ -95,8 +95,8 @@ They're removed, on every site if you use a network. Keys in `wp-config.php` sta
 This plugin uses Cloudflare Turnstile to check whether a visitor is likely to be a person.
 
 * **When a page shows a protected form,** the visitor's browser loads Turnstile from Cloudflare.
-* **When they send the form,** your site sends Cloudflare the result of that check and, if it's available, the visitor's IP address. The plugin doesn't send Cloudflare what they wrote.
-* **When you run the health check,** the same thing happens for you.
+* **When they send the form,** your site sends Cloudflare your secret key, the result of that check and, if it's available, the visitor's IP address. The plugin doesn't send Cloudflare what they wrote.
+* **When you open the plugin's settings with protection on,** your own browser loads Turnstile too, ready for the health check. Running the check sends Cloudflare the same details for you.
 
 You may need to mention this in your privacy policy. See Cloudflare's [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/) and [Terms](https://www.cloudflare.com/website-terms/).
 
