@@ -22,13 +22,15 @@ RAN Turnstile for Jetpack Forms puts Cloudflare Turnstile in front of every Jetp
 
 Suppose someone fills in your booking inquiry form. Turnstile checks their browser in the background, and they press Send as usual. If Cloudflare isn't sure about them, a box to tick appears at the bottom of the form. There are no pictures to pick out or letters to read.
 
-If the check fails, they see a message asking them to try again.
+If the check fails, the message isn't sent, and they're usually asked to try again.
 
 = What stays the same =
 
 Jetpack still runs the form, sends your notifications and saves the responses. You don't need to rebuild your forms or add anything to them.
 
-If you use Akismet, keep it on. Turnstile looks at who is sending the form, and Akismet looks at what they wrote. A bot that Turnstile stops never gets as far as Akismet.
+If you use Akismet, keep it on. The two do different jobs. Turnstile checks whether a bot is sending the form. Akismet checks the message for spam, using what was written and details such as the sender's email and IP address. Turnstile goes first, so a message it refuses never reaches Akismet.
+
+Akismet is a separate plugin, and you don't need it to use this one. It's free for personal sites that aren't commercial, and some Jetpack plans include it.
 
 = Settings =
 
@@ -72,7 +74,9 @@ Use one or the other. If this plugin finds another Turnstile box on a form, it d
 
 = What happens if Cloudflare can't be reached? =
 
-The message isn't sent, and the visitor is asked to try again. The same goes for visitors with JavaScript turned off, so it's worth putting an email address or phone number on your contact page.
+The message isn't sent, and the visitor is usually asked to try again. They may not see that if your form sends people to another page afterwards.
+
+Visitors with JavaScript turned off can't send the form either, and they may not see a message explaining why. It's worth putting an email address or phone number on your contact page.
 
 = Does it work with RAN EmailOctopus for Jetpack Forms? =
 
