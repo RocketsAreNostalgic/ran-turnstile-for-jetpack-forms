@@ -52,16 +52,6 @@ a second widget and fails the submission closed with a configuration error. A
 developer can exclude that form with the documented filter and let the other
 integration own it.
 
-Turnstile was originally bundled in RAN Octopus Forms. It now lives only in
-this plugin; the EmailOctopus connector has been renamed RAN EmailOctopus for
-Jetpack Forms. A runtime conflict guard prevents duplicate behavior if an
-older copy of the bundled plugin remains active during an upgrade.
-
-On first activation, if this plugin has no settings option, it imports only
-`turnstile_enabled`, `turnstile_site_key`, and `turnstile_secret_key` from
-`ran_octopus_forms_settings`. The legacy `contact_page_id` is ignored because
-protection is site-wide. The source option is never changed or deleted.
-
 = Excluding a form in code =
 
 There is intentionally no exclusion UI. The
@@ -89,12 +79,8 @@ protection stays off on a site until you add its keys and turn it on. Keys set i
 `wp-config.php` apply to every site. To activate it for the whole network,
 network-activate Jetpack first.
 
-Network activation imports settings from the former RAN Octopus Forms plugin on
-the main site only. On other sites, add the keys yourself.
-
 Deleting the plugin removes its saved settings and keys, on every site if you use
-a network. Keys in `wp-config.php` stay until you remove them, and so do settings
-from the former RAN Octopus Forms plugin, which can include the same secret key.
+a network. Keys in `wp-config.php` stay until you remove them.
 
 == External services ==
 
@@ -129,4 +115,4 @@ and [Automattic Terms of Service](https://wordpress.com/tos/).
 == Changelog ==
 
 = 0.1.0 =
-* Initial extraction from RAN Octopus Forms.
+* First version.

@@ -104,9 +104,6 @@ sh scripts/build-release.sh
       ID or hash to hand one form to another provider. Confirm the callback makes
       the same decision during render and submission and that the delegated form
       is not validated by this plugin.
-- [ ] With legacy RAN Octopus Forms active and its Turnstile option enabled,
-      this plugin pauses runtime protection and displays its conflict notice.
-      Confirm first-run settings import remains non-destructive.
 
 ## Disclosures and release boundaries
 

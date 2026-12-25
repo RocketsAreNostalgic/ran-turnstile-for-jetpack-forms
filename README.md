@@ -4,7 +4,8 @@ RAN Turnstile for Jetpack Forms adds Cloudflare Turnstile protection to Jetpack
 Forms.
 
 It exists to keep visitor verification separate from form delivery and
-newsletter subscriptions. The RAN Octopus Forms for Jetpack plugin can be used as a companion plugin to handle subscriber routing, while this plugin handles Turnstile verification.
+newsletter subscriptions. RAN EmailOctopus for Jetpack Forms is a companion plugin
+for newsletter signups, while this plugin handles Turnstile verification.
 
 This plugin verifies the visitor before Jetpack accepts the submission. Jetpack
 remains responsible for the form, notifications, feedback storage, and its
@@ -26,9 +27,6 @@ The plugin works on a multisite network. Each site has its own settings, and
 protection stays off on a site until you add its keys and turn it on. Keys set in
 `wp-config.php` apply to every site. To activate it for the whole network,
 network-activate Jetpack first.
-
-Network activation imports settings from the former RAN Octopus Forms plugin on
-the main site only. On other sites, add the keys yourself.
 
 ## Requirements
 
@@ -55,8 +53,7 @@ define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY', '...' );
 ```
 
 Deleting the plugin removes its saved settings and keys, on every site if you use
-a network. Keys in `wp-config.php` stay until you remove them, and so do settings
-from the former RAN Octopus Forms plugin, which can include the same secret key.
+a network. Keys in `wp-config.php` stay until you remove them.
 
 ## Using it with RAN EmailOctopus
 
@@ -68,12 +65,6 @@ they have different responsibilities:
 - RAN EmailOctopus handles configured newsletter subscriptions.
 
 Akismet can remain enabled alongside Turnstile.
-
-On first activation, if this plugin has no settings of its own, it imports the
-existing Turnstile settings from the former RAN Octopus Forms plugin without
-changing or deleting them. Runtime protection remains paused while an active
-legacy copy still has Turnstile enabled, preventing duplicate widgets during
-cutover.
 
 ## External services
 

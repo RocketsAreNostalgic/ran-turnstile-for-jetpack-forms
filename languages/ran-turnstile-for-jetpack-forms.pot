@@ -18,9 +18,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-turnstile-for-jetpack-forms.php
+#: includes/Admin.php:45
 #: includes/Admin.php:46
-#: includes/Admin.php:47
-#: includes/Admin.php:198
+#: includes/Admin.php:180
 msgid "RAN Turnstile for Jetpack Forms"
 msgstr ""
 
@@ -36,7 +36,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-turnstile-for-jetpack-forms.php
-#: includes/Admin.php:201
+#: includes/Admin.php:183
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -45,212 +45,200 @@ msgstr ""
 msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
-#: includes/Admin.php:74
-#: includes/Admin.php:215
+#: includes/Admin.php:73
+#: includes/Admin.php:197
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:92
-msgid "RAN Turnstile is paused to prevent duplicate widgets."
-msgstr ""
-
-#: includes/Admin.php:93
-msgid "RAN Octopus Forms is active with its Turnstile feature enabled. Disable Turnstile in RAN Octopus Forms before enabling this plugin’s runtime protection."
-msgstr ""
-
-#: includes/Admin.php:134
-#: includes/Admin.php:156
-#: includes/Admin.php:235
+#: includes/Admin.php:116
+#: includes/Admin.php:138
+#: includes/Admin.php:213
 msgid "Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Admin.php:138
+#: includes/Admin.php:120
 msgid "Turnstile protection for Jetpack Forms"
 msgstr ""
 
-#: includes/Admin.php:140
+#: includes/Admin.php:122
 msgid "RAN Turnstile for Jetpack Forms adds Cloudflare Turnstile verification to every Jetpack Form on your site while preserving Jetpack’s existing form and Akismet workflow."
 msgstr ""
 
-#: includes/Admin.php:141
+#: includes/Admin.php:123
 msgid "The plugin renders a Turnstile challenge with each protected form and verifies its token before the Jetpack submission continues. Configuration is site-wide; use the Settings tab to add credentials, choose the widget presentation and run a health check."
 msgstr ""
 
-#: includes/Admin.php:145
+#: includes/Admin.php:127
 msgid "Documentation and support"
 msgstr ""
 
-#: includes/Admin.php:148
-#: includes/Admin.php:150
+#: includes/Admin.php:130
+#: includes/Admin.php:132
 #: includes/HealthCheck.php:53
 msgid "Jetpack Forms"
 msgstr ""
 
-#: includes/Admin.php:151
+#: includes/Admin.php:133
 msgid "How to create a WordPress contact form"
 msgstr ""
 
-#: includes/Admin.php:152
+#: includes/Admin.php:134
 msgid "Jetpack Form block support"
 msgstr ""
 
-#: includes/Admin.php:158
+#: includes/Admin.php:140
 msgid "Turnstile documentation"
 msgstr ""
 
-#: includes/Admin.php:159
+#: includes/Admin.php:141
+#: includes/HealthCheck.php:100
 #: includes/HealthCheck.php:105
-#: includes/HealthCheck.php:110
 msgid "Turnstile validation"
 msgstr ""
 
-#: includes/Admin.php:160
+#: includes/Admin.php:142
 msgid "Turnstile testing keys"
 msgstr ""
 
-#: includes/Admin.php:164
+#: includes/Admin.php:146
 msgid "Plugin support"
 msgstr ""
 
-#: includes/Admin.php:166
+#: includes/Admin.php:148
 msgid "Report an issue on GitHub"
 msgstr ""
 
-#: includes/Admin.php:167
+#: includes/Admin.php:149
 msgid "Plugin repository"
 msgstr ""
 
-#: includes/Admin.php:207
+#: includes/Admin.php:189
 #: includes/HealthCheck.php:52
 msgid "RAN Turnstile"
 msgstr ""
 
-#: includes/Admin.php:210
+#: includes/Admin.php:192
 msgid "Overview"
 msgstr ""
 
-#: includes/Admin.php:229
-msgid "Runtime protection is paused because RAN Octopus Forms still has Turnstile enabled. Disable the old feature before cutover; otherwise both plugins would render and validate a widget."
-msgstr ""
-
-#: includes/Admin.php:238
+#: includes/Admin.php:216
 msgid "Enable Turnstile protection for all Jetpack forms"
 msgstr ""
 
-#: includes/Admin.php:239
+#: includes/Admin.php:217
 msgid "Jetpack Akismet can remain enabled. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin."
 msgstr ""
 
-#: includes/Admin.php:242
+#: includes/Admin.php:220
 msgid "Always show the Turnstile widget"
 msgstr ""
 
-#: includes/Admin.php:243
+#: includes/Admin.php:221
 msgid "Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible."
 msgstr ""
 
-#: includes/Admin.php:246
+#: includes/Admin.php:224
 msgid "Site key"
 msgstr ""
 
-#: includes/Admin.php:250
+#: includes/Admin.php:228
 msgid "Secret key"
 msgstr ""
 
-#: includes/Admin.php:258
+#: includes/Admin.php:236
 msgid "Cloudflare secret saved."
 msgstr ""
 
-#: includes/Admin.php:260
+#: includes/Admin.php:238
 msgid "Enter the Cloudflare secret key. After it is saved, this field will show dots instead of the key."
 msgstr ""
 
-#: includes/Admin.php:265
+#: includes/Admin.php:243
 msgid "Local testing"
 msgstr ""
 
-#: includes/Admin.php:270
+#: includes/Admin.php:248
 msgid "Save settings"
 msgstr ""
 
-#: includes/Admin.php:274
+#: includes/Admin.php:252
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/Admin.php:276
+#: includes/Admin.php:254
 msgid "Runs safe diagnostics without sending mail, submitting a form, or creating feedback posts. Cloudflare validation occurs only when you press the button."
 msgstr ""
 
-#: includes/Admin.php:282
-#: includes/Admin.php:286
+#: includes/Admin.php:260
+#: includes/Admin.php:264
 msgid "Run health check"
 msgstr ""
 
 #. translators: %s: current year.
-#: includes/Admin.php:298
+#: includes/Admin.php:276
 #, php-format
 msgid "Copyright © %s"
 msgstr ""
 
-#: includes/Admin.php:314
+#: includes/Admin.php:292
 msgid "Sorry, you are not allowed to run this health check."
 msgstr ""
 
-#: includes/Admin.php:331
+#: includes/Admin.php:309
 msgid "Localhost test keys"
 msgstr ""
 
-#: includes/Admin.php:333
+#: includes/Admin.php:311
 msgid "For local development, use Cloudflare’s test keys. The setup button saves the always-pass pair and enables Turnstile."
 msgstr ""
 
-#: includes/Admin.php:334
+#: includes/Admin.php:312
 msgid "Set up local dev"
 msgstr ""
 
-#: includes/Admin.php:335
+#: includes/Admin.php:313
 msgid "Always-pass site key"
 msgstr ""
 
-#: includes/Admin.php:336
+#: includes/Admin.php:314
 msgid "Always-pass secret key"
 msgstr ""
 
-#: includes/Admin.php:337
+#: includes/Admin.php:315
 msgid "Always-pass test keys are blocked when WordPress reports a production environment."
 msgstr ""
 
-#: includes/Admin.php:338
+#: includes/Admin.php:316
 msgid "Always-fail site key"
 msgstr ""
 
-#: includes/Admin.php:339
+#: includes/Admin.php:317
 msgid "Always-fail secret key"
 msgstr ""
 
-#: includes/Admin.php:340
+#: includes/Admin.php:318
 msgid "Use the always-fail pair only when testing validation errors, failed health checks, and visitor retry messaging."
 msgstr ""
 
 #. translators: %s: health-check status.
-#: includes/Admin.php:360
+#: includes/Admin.php:338
 #, php-format
 msgid "Latest result: %s"
 msgstr ""
 
-#: includes/Admin.php:362
+#: includes/Admin.php:340
 msgid "Check"
 msgstr ""
 
-#: includes/Admin.php:362
+#: includes/Admin.php:340
 msgid "Status"
 msgstr ""
 
-#: includes/Admin.php:362
+#: includes/Admin.php:340
 msgid "Detail"
 msgstr ""
 
-#: includes/Admin.php:367
+#: includes/Admin.php:345
 msgid "FAIL"
 msgstr ""
 
@@ -270,86 +258,69 @@ msgstr ""
 msgid "Jetpack Forms is not available."
 msgstr ""
 
-#: includes/HealthCheck.php:54
-msgid "Duplicate protection"
-msgstr ""
-
-#: includes/HealthCheck.php:54
-msgid "The old RAN Octopus Forms Turnstile feature is not running."
-msgstr ""
-
-#: includes/HealthCheck.php:54
-msgid "RAN Octopus Forms still has Turnstile enabled. Disable its Turnstile feature before using this plugin."
-msgstr ""
-
-#: includes/HealthCheck.php:61
-#: includes/HealthCheck.php:65
-#: includes/HealthCheck.php:69
-#: includes/HealthCheck.php:72
+#: includes/HealthCheck.php:60
+#: includes/HealthCheck.php:64
+#: includes/HealthCheck.php:67
 msgid "Jetpack Forms coverage"
 msgstr ""
 
-#: includes/HealthCheck.php:61
+#: includes/HealthCheck.php:60
 msgid "Site-wide Turnstile protection is disabled."
 msgstr ""
 
-#: includes/HealthCheck.php:65
-msgid "Site-wide protection is paused until Turnstile is disabled in RAN Octopus Forms."
-msgstr ""
-
-#: includes/HealthCheck.php:69
+#: includes/HealthCheck.php:64
 msgid "Site-wide protection cannot run until valid Turnstile keys are configured."
 msgstr ""
 
-#: includes/HealthCheck.php:72
+#: includes/HealthCheck.php:67
 msgid "All Jetpack forms are protected unless code explicitly excludes a form with the documented filter."
 msgstr ""
 
-#: includes/HealthCheck.php:83
+#: includes/HealthCheck.php:78
 msgid "Turnstile"
 msgstr ""
 
-#: includes/HealthCheck.php:83
+#: includes/HealthCheck.php:78
 msgid "Turnstile is disabled."
 msgstr ""
 
-#: includes/HealthCheck.php:87
+#: includes/HealthCheck.php:82
 msgid "Turnstile site key"
 msgstr ""
 
-#: includes/HealthCheck.php:87
+#: includes/HealthCheck.php:82
 msgid "A site key is present."
 msgstr ""
 
-#: includes/HealthCheck.php:87
+#: includes/HealthCheck.php:82
 msgid "The site key is missing."
 msgstr ""
 
-#: includes/HealthCheck.php:88
+#: includes/HealthCheck.php:83
 msgid "Turnstile secret key"
 msgstr ""
 
-#: includes/HealthCheck.php:88
+#: includes/HealthCheck.php:83
 msgid "A secret key is present."
 msgstr ""
 
-#: includes/HealthCheck.php:88
+#: includes/HealthCheck.php:83
 msgid "The secret key is missing."
 msgstr ""
 
-#: includes/HealthCheck.php:96
+#: includes/HealthCheck.php:91
 msgid "Environment safety"
 msgstr ""
 
-#: includes/HealthCheck.php:96
+#: includes/HealthCheck.php:91
 msgid "Cloudflare always-pass test keys are blocked in a production environment."
 msgstr ""
 
-#: includes/HealthCheck.php:105
+#: includes/HealthCheck.php:100
 msgid "No token was submitted. Run the health check after the widget loads."
 msgstr ""
 
-#: includes/HealthCheck.php:110
+#: includes/HealthCheck.php:105
 msgid "Cloudflare accepted the configured key pair and token."
 msgstr ""
 

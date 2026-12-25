@@ -51,7 +51,6 @@ final class HealthCheck {
 		return array(
 			self::status( class_exists( __CLASS__ ), __( 'RAN Turnstile', 'ran-turnstile-for-jetpack-forms' ), __( 'RAN Turnstile for Jetpack Forms is loaded.', 'ran-turnstile-for-jetpack-forms' ), __( 'The plugin is not loaded correctly.', 'ran-turnstile-for-jetpack-forms' ) ),
 			self::status( class_exists( '\\Automattic\\Jetpack\\Forms\\ContactForm\\Contact_Form' ), __( 'Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ), __( 'Jetpack Forms is available.', 'ran-turnstile-for-jetpack-forms' ), __( 'Jetpack Forms is not available.', 'ran-turnstile-for-jetpack-forms' ) ),
-			self::status( ! Settings::has_legacy_runtime_conflict(), __( 'Duplicate protection', 'ran-turnstile-for-jetpack-forms' ), __( 'The old RAN Octopus Forms Turnstile feature is not running.', 'ran-turnstile-for-jetpack-forms' ), __( 'RAN Octopus Forms still has Turnstile enabled. Disable its Turnstile feature before using this plugin.', 'ran-turnstile-for-jetpack-forms' ) ),
 		);
 	}
 
@@ -59,10 +58,6 @@ final class HealthCheck {
 	private static function check_coverage() {
 		if ( ! Settings::is_turnstile_enabled() ) {
 			return array( self::row( 'skipped', __( 'Jetpack Forms coverage', 'ran-turnstile-for-jetpack-forms' ), __( 'Site-wide Turnstile protection is disabled.', 'ran-turnstile-for-jetpack-forms' ) ) );
-		}
-
-		if ( Settings::has_legacy_runtime_conflict() ) {
-			return array( self::row( 'error', __( 'Jetpack Forms coverage', 'ran-turnstile-for-jetpack-forms' ), __( 'Site-wide protection is paused until Turnstile is disabled in RAN Octopus Forms.', 'ran-turnstile-for-jetpack-forms' ) ) );
 		}
 
 		if ( ! Settings::can_use_turnstile() ) {

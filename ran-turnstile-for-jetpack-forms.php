@@ -36,6 +36,4 @@ require_once RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR . 'includes/HealthCheck.
 require_once RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR . 'includes/Admin.php';
 require_once RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR . 'includes/Plugin.php';
 
-register_activation_hook( __FILE__, array( '\\RAN\\TurnstileForJetpackForms\\Plugin', 'activate' ) );
-
 \RAN\TurnstileForJetpackForms\Plugin::register();
