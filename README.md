@@ -39,7 +39,7 @@ network-activate Jetpack first.
 
 1. Install and activate Jetpack.
 2. Install and activate RAN Turnstile for Jetpack Forms.
-3. Open **Settings > RAN Turnstile**.
+3. Open **Settings > RAN Turnstile for Jetpack Forms**.
 4. Add the Cloudflare site and secret keys.
 5. Enable Turnstile protection and save the settings.
 6. Run the health check.
@@ -65,6 +65,37 @@ they have different responsibilities:
 - RAN EmailOctopus handles configured newsletter subscriptions.
 
 Akismet can remain enabled alongside Turnstile.
+
+## For developers
+
+### Leave a form out
+
+There is no setting for this. Use the
+`ran_turnstile_for_jetpack_forms_should_protect_form` filter, for example when
+another Turnstile integration already protects the form:
+
+```php
+add_filter(
+	'ran_turnstile_for_jetpack_forms_should_protect_form',
+	function ( $protect, $context ) {
+		return 'my-stable-form-hash' === $context['form_hash'] ? false : $protect;
+	},
+	10,
+	2
+);
+```
+
+`$context` contains `phase` (`render` or `submission`), `form_id`, `form_hash`
+and `post_id`, which is `0` if the form ID isn't a number. The filter runs when
+the form is shown and again when it's sent, and must give the same answer both
+times, or the form may refuse messages. Base the decision on the form ID or hash.
+
+### Change when the widget appears
+
+The `ran_turnstile_for_jetpack_forms_widget_appearance` filter receives the
+saved appearance and a context with `form_id` and `form_hash`. Return `always` or
+`interaction-only`. Any other value is ignored. It doesn't affect the health
+check's widget, which always shows.
 
 ## External services
 
