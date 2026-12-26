@@ -1,3 +1,8 @@
+/**
+ * Rebuilds the translation template with WP-CLI. Keeps the old creation date, so
+ * the file only changes when its text or line numbers do, and restores the
+ * markers Release Please uses to update the version.
+ */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';

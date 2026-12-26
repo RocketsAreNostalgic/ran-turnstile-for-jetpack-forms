@@ -1,3 +1,7 @@
+/**
+ * Pins the release and WordPress.org workflows, so neither can publish anything
+ * except the files CI tested on `main`.
+ */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';

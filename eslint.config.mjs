@@ -4,6 +4,23 @@ export default [
 	{ ignores: ['dist/', 'vendor/'] },
 	...ranWordPress,
 	{
+		rules: {
+			'jsdoc/require-jsdoc': [
+				'error',
+				{
+					enableFixer: false,
+					contexts: [
+						'VariableDeclarator > ArrowFunctionExpression',
+						'VariableDeclarator > FunctionExpression',
+						'ExportDefaultDeclaration > ArrowFunctionExpression',
+						'Property[method=true] > FunctionExpression',
+					],
+					require: { FunctionDeclaration: true },
+				},
+			],
+		},
+	},
+	{
 		files: ['assets/**/*.js'],
 		languageOptions: {
 			globals: {
