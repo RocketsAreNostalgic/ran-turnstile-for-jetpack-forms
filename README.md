@@ -50,7 +50,7 @@ define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SITE_KEY', '...' );
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY', '...' );
 ```
 
-These are used instead of any keys saved in the settings.
+These are used instead of any keys saved in the settings, including Cloudflare's test keys.
 
 ### Test on a development site
 

@@ -226,6 +226,24 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( '[turnstile_test_keys]" value="fail"', $buttons[0][2] );
 	}
 
+	/** Without a token from Cloudflare's box the health check fails, and asks Cloudflare nothing. */
+	public function test_health_check_fails_without_a_token(): void {
+		update_option( Settings::OPTION_NAME, Settings::sanitize( array( 'turnstile_test_keys' => 'fail' ) ) );
+		$requests = 0;
+		add_filter(
+			'pre_http_request',
+			static function () use ( &$requests ) {
+				++$requests;
+				return new WP_Error( 'blocked' );
+			}
+		);
+
+		$checks = array_column( HealthCheck::run( '' )['checks'], 'status', 'label' );
+
+		$this->assertSame( 'error', $checks['Turnstile validation'] );
+		$this->assertSame( 0, $requests );
+	}
+
 	/** On a live site either pair would stop every form from working, so there's no button for them. */
 	public function test_live_site_has_no_test_key_buttons(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
