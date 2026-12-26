@@ -109,12 +109,20 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( 'updated-site', $settings['turnstile_site_key'] );
 		$this->assertSame( 1, $settings['turnstile_always_visible'] );
 
-		$local = Settings::sanitize( array( 'turnstile_setup_local_dev' => 1 ) );
+		$pass = Settings::sanitize( array( 'turnstile_test_keys' => 'pass' ) );
 
-		$this->assertSame( 1, $local['turnstile_enabled'] );
-		$this->assertSame( Settings::TURNSTILE_TEST_SITE_KEY, $local['turnstile_site_key'] );
-		$this->assertSame( Settings::TURNSTILE_TEST_SECRET_KEY, $local['turnstile_secret_key'] );
-		$this->assertSame( 0, $local['turnstile_always_visible'] );
+		$this->assertSame( 1, $pass['turnstile_enabled'] );
+		$this->assertSame( Settings::TURNSTILE_TEST_SITE_KEY, $pass['turnstile_site_key'] );
+		$this->assertSame( Settings::TURNSTILE_TEST_SECRET_KEY, $pass['turnstile_secret_key'] );
+		$this->assertSame( 0, $pass['turnstile_always_visible'] );
+
+		$fail = Settings::sanitize( array( 'turnstile_test_keys' => 'fail' ) );
+
+		$this->assertSame( 1, $fail['turnstile_enabled'] );
+		$this->assertSame( Settings::TURNSTILE_FAIL_TEST_SITE_KEY, $fail['turnstile_site_key'] );
+		$this->assertSame( Settings::TURNSTILE_FAIL_TEST_SECRET_KEY, $fail['turnstile_secret_key'] );
+
+		$this->assertSame( 'stored-secret', Settings::sanitize( array( 'turnstile_test_keys' => array( 'pass' ) ) )['turnstile_secret_key'] );
 	}
 
 	/** Every rendered Jetpack form receives its own widget and the script loads lazily. */
@@ -161,6 +169,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 
 	/** The admin exposes one toggle while keeping diagnostics visibly rendered. */
 	public function test_admin_visibility_toggle_does_not_hide_health_widget(): void {
+		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn(): string => 'local' );
 		$this->configure_enabled_plugin();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_GET['tab'] = 'settings';
@@ -194,15 +203,16 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertLessThan( $wrap_position, $shell_position );
 		$this->assertSame( 1, substr_count( $html, 'ran-section-navigation__indicator' ) );
 		$this->assertSame( 3, substr_count( $html, '<section ' ) );
-		$this->assertMatchesRegularExpression( '#<form id="ran-turnstile-settings"(?:(?!</form>)[\s\S])+id="ran-turnstile-local-testing"(?:(?!</form>)[\s\S])+\[turnstile_setup_local_dev\]#', $html );
+		$this->assertMatchesRegularExpression( '#<form id="ran-turnstile-settings"(?:(?!</form>)[\s\S])+id="ran-turnstile-local-testing"(?:(?!</form>)[\s\S])+\[turnstile_test_keys\]#', $html );
 		$this->assertStringContainsString( 'only when Cloudflare requires visitor interaction (recommended)', $html );
-		$this->assertMatchesRegularExpression( '/id="ran-turnstile-for-jetpack-forms-health-check-form"[\s\S]+class="cf-turnstile"[^>]+data-appearance="always"/', $html );
+		$this->assertMatchesRegularExpression( '/id="ran-turnstile-for-jetpack-forms-health-check-form"[\s\S]+class="cf-turnstile"[^>]+data-appearance="always"[^>]+data-error-callback="ranTurnstileForJetpackFormsReady"/', $html );
 	}
 
 	/** Pressing Enter in a field uses the form's first submit button, so that has to be Save. */
 	public function test_enter_saves_settings_instead_of_test_keys(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_GET['tab'] = 'settings';
+		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn(): string => 'local' );
 
 		ob_start();
 		Admin::render_page();
@@ -210,9 +220,24 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 
 		$this->assertSame( 1, preg_match( '#<form id="ran-turnstile-settings"[\s\S]+?</form>#', $html, $form ) );
 		preg_match_all( '#<(?:button|input)\b[^>]*type="submit"[^>]*>#', $form[0], $buttons );
-		$this->assertCount( 2, $buttons[0] );
+		$this->assertCount( 3, $buttons[0] );
 		$this->assertStringContainsString( 'name="submit"', $buttons[0][0] );
-		$this->assertStringContainsString( '[turnstile_setup_local_dev]', $buttons[0][1] );
+		$this->assertStringContainsString( '[turnstile_test_keys]" value="pass"', $buttons[0][1] );
+		$this->assertStringContainsString( '[turnstile_test_keys]" value="fail"', $buttons[0][2] );
+	}
+
+	/** On a live site either pair would stop every form from working, so there's no button for them. */
+	public function test_live_site_has_no_test_key_buttons(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['tab'] = 'settings';
+		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn(): string => 'production' );
+
+		ob_start();
+		Admin::render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( 'turnstile_test_keys', $html );
+		$this->assertStringContainsString( 'WordPress treats this as a live site', $html );
 	}
 
 	/** Without the card's script, the test keys are in a closed details element with the same heading. */

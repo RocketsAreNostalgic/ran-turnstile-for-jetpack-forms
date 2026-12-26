@@ -90,7 +90,15 @@
 /* The buttons that finish a card, in a band across the bottom of it. */
 .ran-turnstile-card-footer {
 	border-block-start: 1px solid #dbdbdb;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
 	padding: 16px 24px;
+}
+
+/* The collapsible card has the footer inside its padding, so undo that. */
+.ran-turnstile-testing-keys > .ran-turnstile-card-footer {
+	margin: 24px -24px -24px;
 }
 
 .ran-turnstile-overview__header {

@@ -299,9 +299,10 @@ final class Admin {
 						<input type="hidden" name="action" value="ran_turnstile_for_jetpack_forms_run_health_check" />
 						<?php wp_nonce_field( 'ran_turnstile_for_jetpack_forms_run_health_check' ); ?>
 						<?php if ( Settings::can_use_turnstile() ) : ?>
+							<?php // If Cloudflare's box fails, the check can still run, and says so. ?>
 							<div class="ran-turnstile-health-actions">
 								<input id="ran-turnstile-for-jetpack-forms-run-health-check" class="button button-secondary button-hero" type="submit" value="<?php echo esc_attr__( 'Run health check', 'ran-turnstile-for-jetpack-forms' ); ?>" />
-								<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( Settings::get_turnstile_site_key() ); ?>" data-appearance="always" data-callback="ranTurnstileForJetpackFormsReady" data-expired-callback="ranTurnstileForJetpackFormsExpired" data-timeout-callback="ranTurnstileForJetpackFormsExpired"></div>
+								<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( Settings::get_turnstile_site_key() ); ?>" data-appearance="always" data-callback="ranTurnstileForJetpackFormsReady" data-error-callback="ranTurnstileForJetpackFormsReady" data-expired-callback="ranTurnstileForJetpackFormsExpired" data-timeout-callback="ranTurnstileForJetpackFormsExpired"></div>
 							</div>
 						<?php else : ?>
 							<input id="ran-turnstile-for-jetpack-forms-run-health-check" class="button button-secondary" type="submit" value="<?php echo esc_attr__( 'Run health check', 'ran-turnstile-for-jetpack-forms' ); ?>" />
@@ -350,37 +351,55 @@ final class Admin {
 	}
 
 	/**
-	 * Show Cloudflare's test keys, and the button that sets them up.
+	 * Show Cloudflare's test keys, and the buttons that set them up.
+	 *
+	 * A live site has no buttons, because either pair would stop its forms from working.
 	 *
 	 * The card's script replaces the details element, and keeps its contents.
 	 *
 	 * @return void
 	 */
 	private static function render_local_testing_details(): void {
+		$is_live = Settings::is_production_environment();
 		?>
 		<details data-ran-collapsible-card>
 			<summary><h2 id="ran-turnstile-local-testing-title"><?php esc_html_e( 'Local testing keys', 'ran-turnstile-for-jetpack-forms' ); ?></h2></summary>
 			<div class="ran-turnstile-testing-keys">
-				<p><?php esc_html_e( 'For local development, use Cloudflare’s test keys. The setup button saves the always-pass pair and enables Turnstile.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
-				<p><button class="button button-secondary" type="submit" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_setup_local_dev]" value="1"><?php esc_html_e( 'Set up local dev', 'ran-turnstile-for-jetpack-forms' ); ?></button></p>
-				<div class="ran-turnstile-field">
-					<label for="ran-turnstile-pass-site-key"><?php esc_html_e( 'Always-pass site key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
-					<input id="ran-turnstile-pass-site-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_TEST_SITE_KEY ); ?>" />
+				<p>
+					<?php if ( $is_live ) : ?>
+						<?php esc_html_e( 'WordPress treats this as a live site, where test keys would make your forms refuse every message. To use them on a development site, set WP_ENVIRONMENT_TYPE to local, development or staging first.', 'ran-turnstile-for-jetpack-forms' ); ?>
+					<?php else : ?>
+						<?php esc_html_e( 'Use Cloudflare’s test keys on a development site. Each button turns protection on, and replaces the keys you have saved.', 'ran-turnstile-for-jetpack-forms' ); ?>
+					<?php endif; ?>
+				</p>
+				<div class="ran-turnstile-group">
+					<div class="ran-turnstile-field">
+						<label for="ran-turnstile-pass-site-key"><?php esc_html_e( 'Always-pass site key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
+						<input id="ran-turnstile-pass-site-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_TEST_SITE_KEY ); ?>" />
+					</div>
+					<div class="ran-turnstile-field">
+						<label for="ran-turnstile-pass-secret-key"><?php esc_html_e( 'Always-pass secret key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
+						<input id="ran-turnstile-pass-secret-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_TEST_SECRET_KEY ); ?>" />
+					</div>
+					<p class="description"><?php esc_html_e( 'Turnstile lets every message through.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
 				</div>
-				<div class="ran-turnstile-field">
-					<label for="ran-turnstile-pass-secret-key"><?php esc_html_e( 'Always-pass secret key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
-					<input id="ran-turnstile-pass-secret-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_TEST_SECRET_KEY ); ?>" />
+				<div class="ran-turnstile-group">
+					<div class="ran-turnstile-field">
+						<label for="ran-turnstile-fail-site-key"><?php esc_html_e( 'Always-fail site key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
+						<input id="ran-turnstile-fail-site-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_FAIL_TEST_SITE_KEY ); ?>" />
+					</div>
+					<div class="ran-turnstile-field">
+						<label for="ran-turnstile-fail-secret-key"><?php esc_html_e( 'Always-fail secret key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
+						<input id="ran-turnstile-fail-secret-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_FAIL_TEST_SECRET_KEY ); ?>" />
+					</div>
+					<p class="description"><?php esc_html_e( 'Turnstile refuses every message, so you can see what visitors see. The health check fails too.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
 				</div>
-				<p class="description"><?php esc_html_e( 'Always-pass test keys are blocked when WordPress reports a production environment.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
-				<div class="ran-turnstile-field">
-					<label for="ran-turnstile-fail-site-key"><?php esc_html_e( 'Always-fail site key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
-					<input id="ran-turnstile-fail-site-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_FAIL_TEST_SITE_KEY ); ?>" />
-				</div>
-				<div class="ran-turnstile-field">
-					<label for="ran-turnstile-fail-secret-key"><?php esc_html_e( 'Always-fail secret key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
-					<input id="ran-turnstile-fail-secret-key" class="regular-text code" type="text" readonly value="<?php echo esc_attr( Settings::TURNSTILE_FAIL_TEST_SECRET_KEY ); ?>" />
-				</div>
-				<p class="description"><?php esc_html_e( 'Use the always-fail pair only when testing validation errors, failed health checks, and visitor retry messaging.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
+				<?php if ( ! $is_live ) : ?>
+					<div class="ran-turnstile-card-footer">
+						<button class="button button-secondary" type="submit" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_test_keys]" value="pass"><?php esc_html_e( 'Set up always pass', 'ran-turnstile-for-jetpack-forms' ); ?></button>
+						<button class="button button-secondary" type="submit" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_test_keys]" value="fail"><?php esc_html_e( 'Set up always fail', 'ran-turnstile-for-jetpack-forms' ); ?></button>
+					</div>
+				<?php endif; ?>
 			</div>
 		</details>
 		<?php
