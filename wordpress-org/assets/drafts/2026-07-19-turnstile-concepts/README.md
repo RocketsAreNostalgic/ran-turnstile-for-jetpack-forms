@@ -1,7 +1,7 @@
 # RAN Turnstile artwork studies — 19 July 2026
 
 These are original Rockets Are Nostalgic visual studies for **RAN Turnstile for
-Jetpack Forms**. None of them are used any more. The
+Jetpack Forms**. None of them are used anymore. The
 [current artwork](../../README.md) replaced them in December 2026.
 
 ## Directions

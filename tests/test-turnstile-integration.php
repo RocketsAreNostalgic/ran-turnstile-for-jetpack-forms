@@ -168,7 +168,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'assets/ran-turnstile-mark.svg', $html );
 		$this->assertStringContainsString( 'width="40" height="40" alt="" aria-hidden="true"', $html );
 		$this->assertStringContainsString( 'ran-admin-shell__background', $html );
-		$this->assertStringContainsString( 'assets/ran-turnstile-header.svg', $html );
+		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-header\.svg[^"]*" width="1200" height="84"#', $html );
 		$this->assertStringContainsString( 'ran-admin-shell__navigation', $html );
 		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
 		$this->assertStringContainsString( '>Settings</a>', $html );
@@ -267,6 +267,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertStringContainsString( '>Rockets Are Nostalgic</a>', $html );
 		$this->assertStringContainsString( 'Turnstile protection for Jetpack Forms', $html );
 		$this->assertStringContainsString( 'Cloudflare Turnstile + Jetpack Forms', $html );
+		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-mark\.svg[^"]*" width="32" height="32" alt=""#', $html );
 		$this->assertDoesNotMatchRegularExpression( '#assets/(?!ran-turnstile-)[^"]+\.svg#', $html );
 		$this->assertStringContainsString( 'https://jetpack.com/forms/', $html );
 		$this->assertStringContainsString( 'https://jetpack.com/resources/wordpress-contact-form/', $html );
