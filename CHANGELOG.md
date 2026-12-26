@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.5.0](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/compare/v0.4.4...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **admin:** adopt the current RAN admin header ([#66](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/66)) ([e18b87e](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/e18b87ec574d33c7c4e538862cee6dc94fc82cca))
+* give the plugin its new logo and colors ([#76](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/76)) ([b39d4ab](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/b39d4ab659880910f624a8e87d01d48abc212d15))
+
+
+### Bug Fixes
+
+* **admin:** show the health check result after it runs ([#65](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/65)) ([99701db](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/99701db88225924bf905c659d3363cd4608f6c38))
+* keep good messages out of spam on a recheck ([#71](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/71)) ([a4900c6](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/a4900c63440849c7017efca1953d4193523c93cb))
+* **uninstall:** remove saved keys when the plugin is deleted ([#55](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/55)) ([f938c0f](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/f938c0f71e86be0668a32655d864db2dc8fe4ab0))
+
+
+### Miscellaneous Chores
+
+* **metadata:** list rocketsarenostalgic as the contributor ([#64](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/64)) ([a4bb39e](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/a4bb39ea78f3b23b92113ee823540f6dfcadfc2b))
+
 ## [0.4.4](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/compare/v0.4.3...v0.4.4) (2026-10-09)
 
 
