@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin coordinator.
+ * Plugin startup.
  *
  * @package RAN_Turnstile_For_Jetpack_Forms
  */
@@ -12,15 +12,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers the admin and runtime hooks.
+ * Starts the settings page and the form protection.
  */
 final class Plugin {
 	/**
-	 * Register plugin hooks.
+	 * Register every WordPress hook the plugin uses.
 	 *
 	 * @return void
 	 */
-	public static function register() {
+	public static function register(): void {
 		Admin::register();
 		Turnstile::register();
 	}

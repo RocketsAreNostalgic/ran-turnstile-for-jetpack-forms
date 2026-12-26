@@ -116,5 +116,16 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 
 == Changelog ==
 
-= 0.1.0 =
-* First version.
+= 0.5.0 =
+* Deleting the plugin now removes its settings and saved keys, on every site if you use a network. Keys in `wp-config.php` stay.
+* With Jetpack 15.3 or older, choosing "Check for spam" no longer moves good messages to spam.
+* After you run the health check, the page now shows you the result.
+* The settings page has a new header.
+* Tested with WordPress 7.2.
+
+See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/blob/main/CHANGELOG.md).
+
+== Upgrade Notice ==
+
+= 0.5.0 =
+With Jetpack 15.3 or older, "Check for spam" no longer moves good messages to spam.

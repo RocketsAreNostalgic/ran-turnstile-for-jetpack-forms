@@ -1,85 +1,66 @@
-# PHP quality coverage
+# Quality checks
 
-Issue #30 audit baseline: `66f555aaf866e43cb6fea116bf7729203a30cb03`.
+**RAN Turnstile for Jetpack Forms technical documentation** · Rockets Are Nostalgic
 
-PHPCS and PHPCBF share `phpcs.xml.dist`: every PHP file outside `vendor/` and
-`node_modules/` uses the same RAN WordPress rules, PHP 8.0+ compatibility target, text domain and
-global prefixes. The generated Admin Shell copy is checked by
-its separate immutable-content contract; this slice changes neither its
-locked package reference nor its generated content. No PHP-CS-Fixer is configured.
+---
 
-`composer check` runs standards, PHP syntax, `test:quality` and `analyze`. The syntax
-runner discovers PHP recursively while pruning root `vendor/`, `node_modules/`
-and `.git/`. It retains source, test and tool coverage. Its regression script
-uses temporary fixtures and the real PHP parser to prove malformed-PHP failure,
-safe handling of filenames with whitespace and shell metacharacters, exclusion
-of dependency/Git files and rejection of an empty source selection. Injected
-`find` and PHP failures prove that discovery and process errors reach the caller.
-These fixtures never modify the repository source.
+Run these checks before you open a pull request. CI runs the same ones.
 
-The PHPUnit bootstrap requires the WordPress test library and database.
-`composer test` and `composer test:integration` are aliases for that same suite;
-the required WordPress/Jetpack compatibility lane executes it on a single site and,
-with `WP_MULTISITE=1`, on a network for each matrix entry. Neither alias belongs in the database-free `composer check` aggregate.
-The new syntax regression suite is independently runnable with Bash and PHP.
+## What you need
 
-The existing frontend checks, Node parser checks, POT convergence,
-archive verification, fresh-ZIP installation and activation, WordPress/Jetpack
-compatibility and Plugin Check remain required.
+- Node.js 24.21.0 and pnpm 11.13.1.
+- PHP 8.0 or newer, and Composer 2.
+- WP-CLI 2.12.0, Python 3, and the `zip` and `unzip` commands.
 
-CI runs Plugin Check on the release ZIP through the shared
-[Plugin Check workflow](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check),
-and fails on errors and warnings. `.github/plugin-check-exceptions.json` lists
-the accepted Cloudflare findings and why each one is needed. `pnpm check` also
-fails if one of those addresses changes.
+```sh
+composer install --no-interaction
+pnpm install --frozen-lockfile
+```
 
-## Static analysis and remaining acceptance
+## Run the checks
 
-`composer analyze` is blocking PHPStan level 5 with an explicit PHP 8.0 target
-and 1 GB limit. Its direct roots cover the plugin entrypoint, `uninstall.php`,
-all PHP in `includes/`, including the shipped generated Admin Shell copy, and all PHP in
-`tests/`, including the test configuration template. The immutable
-Admin Shell parity gate remains separately required.
-The required source-coverage test expands the actual release allowlist, lists
-the maintained PHP in the repository, and requires every file to fall under a direct PHPStan path. Its
-disposable negative fixture adds a root PHP file and
-proves that the file is rejected until the analysis scope is updated. A new
-file inside `includes/` or `tests/` is already covered by the recursive roots.
+```sh
+composer validate --strict
+composer check
+pnpm check
+node scripts/make-pot.mjs
+sh scripts/build-release.sh
+```
 
-The locked WordPress 6.5-generation stubs supply symbols only. Analysis bootstrap
-constants model the runtime-derived plugin paths and WordPress duration constant
-without executing plugin hooks. The narrowly scoped `next_tag` stub restores the
-`array|string|null` parameter documented and implemented by WordPress 6.5:
-https://github.com/WordPress/wordpress-develop/blob/6.5/src/wp-includes/html-api/class-wp-html-tag-processor.php
-The upstream generated stub omits the string shorthand used by this plugin. No
-runtime workaround, ignored error or blanket baseline is introduced. Analyzer
-bootstrap/stubs live only under tests and are excluded by the release allowlist.
+- `composer check` covers the shared page header, coding standards, PHP syntax, and PHPStan at level 5. It also tests the checks themselves, such as that every PHP file is included.
+- `pnpm check` covers JavaScript, styles, formatting and the release workflows. It also fails if one of the Cloudflare addresses accepted for Plugin Check changes.
+- `node scripts/make-pot.mjs` updates the translation template. CI fails if it's out of date, and it records line numbers, so run it after any PHP change and commit the result.
+- `sh scripts/build-release.sh` builds the plugin ZIP in `dist/` and checks its contents and version. It won't replace a ZIP that's already there.
 
-Native integration, installed ZIP, frontend, generated POT and Plugin Check
-remain required before acceptance. Static analysis does not replace WordPress
-execution or the deferred owner-held interactive UI verification. Final exact-head
-review/CI and formatter/exception evidence are recorded in issue #30.
+`composer standards:fix` fixes most PHP formatting problems for you.
 
-## Formatter and exception acceptance
+On macOS, `composer check` stops at the PHP syntax test, because Apple's `xargs` reports failures differently. The ZIP build runs it too, so it also stops. Run the remaining checks separately, and let CI build the ZIP:
 
-Class files are named after their class. The shared RANWordPress profile excludes
-the two WordPress filename rules for the whole ruleset, so this repository adds
-no filename exceptions of its own.
+```sh
+python3 tests/standards-contract.py
+python3 tests/phpstan-source-coverage.py
+composer analyze
+```
 
-`PrefixAllGlobals` has these exceptions, all for names this plugin doesn't choose:
+Every named function needs a docblock with types. The checks catch a missing one, but not a missing PHP `@return`, so look for that in review. Leave the parameters of hook callbacks without native types, and document them instead, because another plugin can pass something unexpected.
 
-- `includes/generated/ran-admin-shell.php`: variables, because the generated view keeps its own prefix.
-- `tests/bootstrap.php`, `tests/phpstan/bootstrap.php` and `tests/wp-tests-config.php.template`:
-  constants that WordPress or its test library requires.
+## WordPress tests
 
-The ordinary `test:quality` gate also runs Python 3 controls against the actual
-configured PHPCS/PHPCBF binaries: representative files from each first-party location reject formatting
-defects, the canonical fixer repairs them and repeated passes are byte-stable.
-No production source is mutated by these disposable-fixture tests. There is no
-parallel PHP formatter to retire; WordPress/database tests remain native gates.
+These need a MySQL server, and a database you can throw away:
 
-Maintained `tests/wp-tests-config.php.template` is explicitly included in syntax
-and PHP-tokenized PHPCS/PHPCBF selection. Actual-command regressions introduce
-malformed PHP and formatting defects in this template, and snapshot repeatability
-includes its bytes. Its `$table_prefix` assignment has one narrow exception because
-WordPress requires that configuration global; other template checks remain active.
+```sh
+bash scripts/install-wp-tests.sh wordpress_test root root 127.0.0.1 latest
+WP_TESTS_DIR=/tmp/wordpress-tests-lib composer test:integration
+```
+
+To run them on a network, add `WP_MULTISITE=1`. They don't load Jetpack or contact Cloudflare, so try form changes on a real page too.
+
+## Checks that run only in CI
+
+- CI installs the ZIP on the oldest and newest supported WordPress, PHP and Jetpack versions, on a single site and then on a network. To run the network check yourself, use `scripts/check-multisite-install.sh` with a WordPress install you can throw away, because the script turns it into a network.
+- [Plugin Check](https://github.com/RocketsAreNostalgic/.github/blob/main/docs/quality/QUALITY_WORKFLOWS.md#plugin-check) runs on the ZIP, and fails on errors and warnings. `.github/plugin-check-exceptions.json` lists each accepted finding and why it's accepted.
+
+## Where next
+
+- [Overview](README.md): what the plugin does, and how to install and use it.
+- [Releases](RELEASE.md): how a version is built and published, and what to try by hand first.

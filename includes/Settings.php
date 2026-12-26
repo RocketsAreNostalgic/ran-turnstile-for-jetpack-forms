@@ -12,10 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Centralizes Turnstile settings.
+ * Reads and cleans the saved settings, and decides whether protection can run.
  */
 final class Settings {
-	/** Independent settings option. */
+	/** Option that holds every setting for one site. */
 	const OPTION_NAME = 'ran_turnstile_for_jetpack_forms_settings';
 
 	/** Cloudflare always-pass visible test site key. */
@@ -31,11 +31,11 @@ final class Settings {
 	const TURNSTILE_FAIL_TEST_SECRET_KEY = '2x0000000000000000000000000000000AA';
 
 	/**
-	 * Get default settings.
+	 * Get the settings a new site starts with, which leave protection off.
 	 *
-	 * @return array<string,mixed>
+	 * @return array{turnstile_enabled: int, turnstile_always_visible: int, turnstile_site_key: string, turnstile_secret_key: string} Default settings.
 	 */
-	public static function get_defaults() {
+	public static function get_defaults(): array {
 		return array(
 			'turnstile_enabled'        => 0,
 			'turnstile_always_visible' => 0,
@@ -45,11 +45,14 @@ final class Settings {
 	}
 
 	/**
-	 * Get all settings merged with defaults.
+	 * Get the saved settings, with defaults for any that are missing.
 	 *
-	 * @return array<string,mixed>
+	 * Keys this plugin doesn't know are dropped. Values come straight from the
+	 * database, so their types aren't guaranteed.
+	 *
+	 * @return array{turnstile_enabled: mixed, turnstile_always_visible: mixed, turnstile_site_key: mixed, turnstile_secret_key: mixed} Current settings.
 	 */
-	public static function get_all() {
+	public static function get_all(): array {
 		$settings = get_option( self::OPTION_NAME, array() );
 		$defaults = self::get_defaults();
 
@@ -60,21 +63,24 @@ final class Settings {
 	 * Get one setting.
 	 *
 	 * @param string $key Setting key.
-	 * @return mixed
+	 * @return mixed Saved or default value, or null if the key is unknown.
 	 */
-	public static function get( $key ) {
+	public static function get( $key ): mixed {
 		$settings = self::get_all();
 
 		return $settings[ $key ] ?? null;
 	}
 
 	/**
-	 * Sanitize Settings API input.
+	 * Clean the settings before WordPress saves them.
 	 *
-	 * @param mixed $input Raw input.
-	 * @return array<string,mixed>
+	 * A blank secret key keeps the saved one, because the form never shows it. The
+	 * **Set up local dev** button turns protection on with Cloudflare's always-pass keys.
+	 *
+	 * @param mixed $input Submitted settings. WordPress can pass any type.
+	 * @return array{turnstile_enabled: int, turnstile_always_visible: int, turnstile_site_key: string, turnstile_secret_key: string} Settings to save.
 	 */
-	public static function sanitize( $input ) {
+	public static function sanitize( $input ): array {
 		$input    = is_array( $input ) ? $input : array();
 		$current  = self::get_all();
 		$settings = self::get_defaults();
@@ -96,68 +102,116 @@ final class Settings {
 	}
 
 	/**
-	 * Hash settings that affect health diagnostics.
+	 * Get a hash of the saved settings, so a health check result from before a change isn't shown.
 	 *
-	 * @return string
+	 * @return string MD5 hash.
 	 */
-	public static function get_health_hash() {
+	public static function get_health_hash(): string {
 		return md5( (string) wp_json_encode( self::get_all() ) );
 	}
 
-	/** Whether Turnstile is enabled. */
-	public static function is_turnstile_enabled() {
+	/**
+	 * Check whether protection is turned on, even if it can't run yet.
+	 *
+	 * @return bool True if it's turned on.
+	 */
+	public static function is_turnstile_enabled(): bool {
 		return (bool) self::get( 'turnstile_enabled' );
 	}
 
-	/** Whether the frontend widget should remain visible throughout verification. */
-	public static function is_turnstile_always_visible() {
+	/**
+	 * Check whether visitors should always see the Turnstile box.
+	 *
+	 * @return bool False if it only appears when Cloudflare needs the visitor to act.
+	 */
+	public static function is_turnstile_always_visible(): bool {
 		return (bool) self::get( 'turnstile_always_visible' );
 	}
 
-	/** Get environment type. */
-	public static function get_environment_type() {
+	/**
+	 * Get the environment type, which decides whether test keys are allowed.
+	 *
+	 * @return string Environment type, such as production or local.
+	 */
+	public static function get_environment_type(): string {
 		$environment = function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production';
 
-		/** Filters the environment used by production-key safety checks. */
+		/**
+		 * Filters the environment type that decides whether always-pass test keys are blocked.
+		 *
+		 * @param string $environment Environment type. Only production blocks the keys.
+		 */
 		return (string) apply_filters( 'ran_turnstile_for_jetpack_forms_environment_type', $environment );
 	}
 
-	/** Whether this is production. */
-	public static function is_production_environment() {
+	/**
+	 * Check whether this is a live site.
+	 *
+	 * @return bool True if the environment type is production.
+	 */
+	public static function is_production_environment(): bool {
 		return 'production' === self::get_environment_type();
 	}
 
-	/** Get site key. */
-	public static function get_turnstile_site_key() {
+	/**
+	 * Get the public site key, preferring the one in wp-config.php.
+	 *
+	 * @return string Site key, or an empty string if there isn't one.
+	 */
+	public static function get_turnstile_site_key(): string {
 		$key = defined( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SITE_KEY' ) ? constant( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SITE_KEY' ) : self::get( 'turnstile_site_key' );
 
 		return is_string( $key ) ? $key : '';
 	}
 
-	/** Get secret key. */
-	public static function get_turnstile_secret_key() {
+	/**
+	 * Get the secret key, preferring the one in wp-config.php.
+	 *
+	 * This must only be sent to Cloudflare, never to a browser.
+	 *
+	 * @return string Secret key, or an empty string if there isn't one.
+	 */
+	public static function get_turnstile_secret_key(): string {
 		$key = defined( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY' ) ? constant( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY' ) : self::get( 'turnstile_secret_key' );
 
 		return is_string( $key ) ? $key : '';
 	}
 
-	/** Whether both keys exist. */
-	public static function has_turnstile_keys() {
+	/**
+	 * Check that there's a site key and a secret key, without testing them.
+	 *
+	 * @return bool True if both are set.
+	 */
+	public static function has_turnstile_keys(): bool {
 		return '' !== self::get_turnstile_site_key() && '' !== self::get_turnstile_secret_key();
 	}
 
-	/** Whether always-pass test keys are paired. */
-	public static function is_turnstile_test_key_pair() {
+	/**
+	 * Check whether both keys are Cloudflare's always-pass test keys.
+	 *
+	 * @return bool True if they're the always-pass pair.
+	 */
+	public static function is_turnstile_test_key_pair(): bool {
 		return self::TURNSTILE_TEST_SITE_KEY === self::get_turnstile_site_key() && self::TURNSTILE_TEST_SECRET_KEY === self::get_turnstile_secret_key();
 	}
 
-	/** Whether production blocks always-pass keys. */
-	public static function blocks_turnstile_test_keys() {
+	/**
+	 * Check whether the always-pass keys must be refused, because they'd let every bot through a live site.
+	 *
+	 * @return bool True if a live site uses the always-pass pair.
+	 */
+	public static function blocks_turnstile_test_keys(): bool {
 		return self::is_production_environment() && self::is_turnstile_test_key_pair();
 	}
 
-	/** Whether runtime rendering/validation is fully configured. */
-	public static function can_use_turnstile() {
+	/**
+	 * Check whether protection is turned on and has keys it can use.
+	 *
+	 * If it's on but this is false, protected forms refuse every message.
+	 *
+	 * @return bool True if forms can show the widget and check its token.
+	 */
+	public static function can_use_turnstile(): bool {
 		return self::is_turnstile_enabled() && self::has_turnstile_keys() && ! self::blocks_turnstile_test_keys();
 	}
 }

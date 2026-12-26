@@ -11,6 +11,7 @@
 	<config name="minimum_wp_version" value="6.5"/>
 	<config name="testVersion" value="8.0-"/>
 	<rule ref="RANWordPressPlugin"/>
+	<rule ref="WordPress-Docs"/>
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">

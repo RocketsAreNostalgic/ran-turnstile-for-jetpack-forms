@@ -1,36 +1,28 @@
-# WordPress.org listing assets
+# Directory artwork
 
-This directory is the local source of the listing artwork for **RAN Turnstile
-for Jetpack Forms**. It is intentionally excluded from the plugin release ZIP.
+**RAN Turnstile for Jetpack Forms technical documentation** · Rockets Are Nostalgic
 
-## Approved source artwork
+---
 
-The root PNG files are the approved **Verification Gate** direction, copied
-from the dated original study at
-`drafts/2026-07-19-turnstile-concepts/verification-gate/`:
+These are the images for a WordPress.org plugin page. The plugin doesn't load them, and they aren't in its ZIP.
 
-- `banner-1544x500.png` — high-resolution directory banner
-- `banner-772x250.png` — standard directory banner
-- `icon-256x256.png` — high-resolution directory icon
-- `icon-128x128.png` — standard directory icon
-- `screenshot-1.png` — a protected form with the recommended setting
-- `screenshot-2.png` — the same form with the Turnstile box showing
-- `screenshot-3.png` — the settings page and a health check result
+| File                  | Purpose                                        |
+| --------------------- | ---------------------------------------------- |
+| `banner-772x250.png`  | Banner.                                        |
+| `banner-1544x500.png` | Banner for high-resolution screens.            |
+| `icon-128x128.png`    | Icon.                                          |
+| `icon-256x256.png`    | Icon for high-resolution screens.              |
+| `screenshot-1.png`    | A protected form with the recommended setting. |
+| `screenshot-2.png`    | The same form with the Turnstile box showing.  |
+| `screenshot-3.png`    | Settings, with a health check result.          |
 
-The screenshots show a made-up site using Cloudflare's public test keys, which
-is why the widget says "For testing only". Their captions are in `readme.txt`,
-under **Screenshots**, in the same order.
+The captions are in `readme.txt`, under **Screenshots**, in the same order. The screenshots show a made-up site using Cloudflare's public test keys, which is why the box says "For testing only".
 
-The retained drafts are original RocketAreNostalgic artwork in the site's
-retro-futurist, 1950s science-fiction cover-inspired visual language. They do
-not use Cloudflare or Turnstile logos, CAPTCHA imagery, locks, or unsupported
-security claims. Do not overwrite or delete a dated study when refreshing the
-approved artwork; create a new dated draft set instead.
+The banner and icon are original Rockets Are Nostalgic artwork, and don't use Cloudflare or Turnstile logos. Keep it that way if you replace them. Don't overwrite older artwork in `drafts/`. Add a new dated folder instead.
 
-## WordPress.org deployment
+On WordPress.org the images belong in the `assets` folder, never in `trunk` or a tag.
 
-After the plugin has been approved, upload the approved root files to the
-WordPress.org SVN repository's top-level `/assets/` directory. They do **not**
-belong in SVN `trunk` or a version tag, and they do **not** belong in the
-distributed plugin archive. See the WordPress.org asset guidance before
-publishing.
+## Where next
+
+- [Source artwork](drafts/2026-07-19-turnstile-concepts/README.md): the original images, and the directions we didn't choose.
+- [WordPress.org deployment](../DEPLOYMENT.md): how the artwork is sent to WordPress.org.

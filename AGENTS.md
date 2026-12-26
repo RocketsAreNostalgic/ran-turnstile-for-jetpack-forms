@@ -92,7 +92,7 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   Cloudflare findings in `.github/plugin-check-exceptions.json` remain
   repository-owned and must not be removed or weakened by shared-quality work.
 
-See [QUALITY.md](QUALITY.md) for source coverage and test-environment classification.
+See [QUALITY.md](QUALITY.md) for what each check covers and how to set up the WordPress tests.
 
 ## Commits and releases
 
@@ -108,7 +108,7 @@ The plugin header and runtime version constant in
 project version, and `CHANGELOG.md` must agree in a release. Release Please owns
 those version updates through its tracked annotations; do not edit a generated
 release PR's version files independently. Review the first and every subsequent
-release PR against `PRE-RELEASE-CHECKLIST.md` before merging it.
+release PR against the checklist in `RELEASE.md` before merging it.
 
 ## External AI agent prohibition
 

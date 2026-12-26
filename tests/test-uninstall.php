@@ -12,7 +12,7 @@ use RAN\TurnstileForJetpackForms\Settings;
  */
 class RAN_Turnstile_For_Jetpack_Forms_Uninstall_Test extends WP_UnitTestCase {
 	/** The current site loses its keys and nothing else. */
-	public function test_uninstall_removes_only_this_plugins_settings() {
+	public function test_uninstall_removes_only_this_plugins_settings(): void {
 		update_option( Settings::OPTION_NAME, array( 'turnstile_secret_key' => 'example-secret' ) );
 		update_option( 'example_other_plugin_settings', array( 'enabled' => 1 ) );
 
@@ -23,7 +23,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Uninstall_Test extends WP_UnitTestCase {
 	}
 
 	/** Every site on a network loses its keys. */
-	public function test_uninstall_removes_settings_from_every_site() {
+	public function test_uninstall_removes_settings_from_every_site(): void {
 		$this->skipWithoutMultisite();
 
 		$site_ids = array( get_current_blog_id(), self::factory()->blog->create(), self::factory()->blog->create() );
@@ -40,8 +40,12 @@ class RAN_Turnstile_For_Jetpack_Forms_Uninstall_Test extends WP_UnitTestCase {
 		$this->assertSame( $site_ids[0], get_current_blog_id() );
 	}
 
-	/** Load the uninstall file the way WordPress does. */
-	private function run_uninstall() {
+	/**
+	 * Load the uninstall file the way WordPress does.
+	 *
+	 * @return void
+	 */
+	private function run_uninstall(): void {
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 			define( 'WP_UNINSTALL_PLUGIN', 'ran-turnstile-for-jetpack-forms/ran-turnstile-for-jetpack-forms.php' );
 		}

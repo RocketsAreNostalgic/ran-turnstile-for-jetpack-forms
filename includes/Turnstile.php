@@ -12,16 +12,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Renders and validates Turnstile for Jetpack contact forms.
+ * Adds the Turnstile widget to Jetpack forms, and checks its token when a form is sent.
  */
 final class Turnstile {
-	/** Cloudflare Siteverify endpoint. */
+	/** Cloudflare address that checks a token. */
 	const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-	/** Frontend script handle. */
+	/** Handle for Cloudflare's own script. */
 	const SCRIPT_HANDLE = 'ran-turnstile-for-jetpack-forms';
 
-	/** Plugin-owned client behavior handle. */
+	/** Handle for this plugin's script, which resets the widget after a failed send. */
 	const CLIENT_SCRIPT_HANDLE = 'ran-turnstile-for-jetpack-forms-client';
 
 	/** Plugin-specific response field, isolated from other Turnstile integrations. */
@@ -30,15 +30,26 @@ final class Turnstile {
 	/** Posted when another Turnstile widget already occupies the form. */
 	const CONFLICT_FIELD = 'ran-turnstile-for-jetpack-forms-conflict';
 
-	/** Register hooks. */
-	public static function register() {
+	/**
+	 * Register the form hooks.
+	 *
+	 * The widget is added last, so it can see one from another plugin. The token is
+	 * checked at priority 5, before Akismet's check at 10.
+	 *
+	 * @return void
+	 */
+	public static function register(): void {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_script' ) );
 		add_filter( 'jetpack_contact_form_html', array( __CLASS__, 'append_widget' ), PHP_INT_MAX );
 		add_filter( 'jetpack_contact_form_is_spam', array( __CLASS__, 'validate_submission' ), 5, 2 );
 	}
 
-	/** Register the widget script without loading it on pages that have no forms. */
-	public static function register_script() {
+	/**
+	 * Register the scripts without loading them, so pages without a form don't contact Cloudflare.
+	 *
+	 * @return void
+	 */
+	public static function register_script(): void {
 		wp_register_script( self::SCRIPT_HANDLE, 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External service script.
 		wp_register_script(
 			self::CLIENT_SCRIPT_HANDLE,
@@ -50,10 +61,16 @@ final class Turnstile {
 	}
 
 	/**
-	 * Append the widget before the submit button.
+	 * Add the widget to a form, before its submit button.
+	 *
+	 * If the form already has another plugin's widget, a hidden field marks the
+	 * conflict instead, and the form refuses messages.
+	 *
+	 * There are no native types here or in the helpers that read this HTML, because
+	 * another plugin's filter could return something else.
 	 *
 	 * @param string $form_html Rendered form HTML.
-	 * @return string
+	 * @return string Form HTML, unchanged if the form isn't protected.
 	 */
 	public static function append_widget( $form_html ) {
 		if ( ! Settings::is_turnstile_enabled() ) {
@@ -103,11 +120,16 @@ final class Turnstile {
 	}
 
 	/**
-	 * Validate before Jetpack accepts the submission.
+	 * Check the token before Jetpack accepts a message.
 	 *
-	 * @param bool|\WP_Error $is_spam        Existing spam state.
-	 * @param array          $akismet_values Akismet values.
-	 * @return bool|\WP_Error
+	 * A message is refused if its token is missing or fails, or if Cloudflare can't be
+	 * reached. An earlier spam result or error is passed on without a check.
+	 *
+	 * There are no native types, because another plugin's filter could return something else.
+	 *
+	 * @param bool|\WP_Error      $is_spam        Result from earlier filters.
+	 * @param array<string,mixed> $akismet_values Values Jetpack prepared for Akismet. Not used.
+	 * @return bool|\WP_Error The earlier result, or an error that refuses the message.
 	 */
 	public static function validate_submission( $is_spam, $akismet_values ) {
 		unset( $akismet_values );
@@ -148,12 +170,14 @@ final class Turnstile {
 	}
 
 	/**
-	 * Verify a Turnstile token.
+	 * Ask Cloudflare whether a token is valid.
+	 *
+	 * This sends the secret key, the token and, if it's known, the visitor's IP address.
 	 *
 	 * @param string $token Turnstile response token.
-	 * @return true|\WP_Error
+	 * @return true|\WP_Error True if Cloudflare accepts it, or an error with a message for the visitor.
 	 */
-	public static function verify_token( $token ) {
+	public static function verify_token( $token ): bool|\WP_Error {
 		$secret = Settings::get_turnstile_secret_key();
 
 		if ( '' === $secret || '' === $token ) {
@@ -193,11 +217,14 @@ final class Turnstile {
 	}
 
 	/**
-	 * Get widget HTML.
+	 * Build the widget for one form.
 	 *
-	 * @param array<string,string> $context Jetpack form identity.
+	 * The plugin's own response field name keeps its token apart from another plugin's.
+	 *
+	 * @param array{form_id: string, form_hash: string} $context Jetpack form identity.
+	 * @return string Widget HTML.
 	 */
-	private static function get_widget_html( $context ) {
+	private static function get_widget_html( array $context ): string {
 		return sprintf(
 			'<div class="ran-turnstile-for-jetpack-forms"><div id="%1$s" class="cf-turnstile" data-sitekey="%2$s" data-response-field-name="%3$s" data-appearance="%4$s"></div></div>',
 			esc_attr( wp_unique_id( 'ran-turnstile-widget-' ) ),
@@ -207,23 +234,32 @@ final class Turnstile {
 		);
 	}
 
-	/** Get the validated frontend appearance for one form. */
-	private static function get_widget_appearance( $context ) {
+	/**
+	 * Get the widget appearance for one form, ignoring any filtered value except the two the plugin supports.
+	 *
+	 * @param array{form_id: string, form_hash: string} $context Jetpack form identity.
+	 * @return string Either always or interaction-only.
+	 */
+	private static function get_widget_appearance( array $context ): string {
 		$default = Settings::is_turnstile_always_visible() ? 'always' : 'interaction-only';
 
 		/**
-		 * Filters whether one frontend widget is always visible or interaction-only.
+		 * Filters whether one form's widget always shows, or only when Cloudflare needs the visitor to act.
 		 *
-		 * @param string              $appearance Either always or interaction-only.
-		 * @param array<string,mixed> $context    Jetpack form identity.
+		 * @param string                                    $appearance Either always or interaction-only. Other values are ignored.
+		 * @param array{form_id: string, form_hash: string} $context    Jetpack form identity.
 		 */
 		$appearance = (string) apply_filters( 'ran_turnstile_for_jetpack_forms_widget_appearance', $default, $context );
 
 		return in_array( $appearance, array( 'always', 'interaction-only' ), true ) ? $appearance : $default;
 	}
 
-	/** Enqueue the frontend script after the first protected form renders. */
-	private static function enqueue_script() {
+	/**
+	 * Load the scripts on a page that shows a protected form.
+	 *
+	 * @return void
+	 */
+	private static function enqueue_script(): void {
 		if ( ! wp_script_is( self::SCRIPT_HANDLE, 'registered' ) ) {
 			self::register_script();
 		}
@@ -233,17 +269,17 @@ final class Turnstile {
 	}
 
 	/**
-	 * Decide whether this integration protects one form.
+	 * Decide whether to protect one form.
 	 *
-	 * Callbacks should make the same deterministic decision during both stages.
-	 * The form hash distinguishes multiple forms that share one post or template.
+	 * The ID and hash have no native types, because other plugins can filter the
+	 * functions that clean them.
 	 *
 	 * @param string $form_id   Jetpack form ID.
 	 * @param string $form_hash Jetpack form hash.
 	 * @param string $phase     Either render or submission.
-	 * @return bool
+	 * @return bool True if the form needs a widget and a valid token.
 	 */
-	private static function should_protect_form( $form_id, $form_hash, $phase ) {
+	private static function should_protect_form( $form_id, $form_hash, string $phase ): bool {
 		$context = array(
 			'phase'     => $phase,
 			'form_id'   => $form_id,
@@ -254,14 +290,23 @@ final class Turnstile {
 		/**
 		 * Filters whether RAN Turnstile protects a Jetpack form.
 		 *
-		 * @param bool                $protect Whether to render and validate Turnstile.
-		 * @param array<string,mixed> $context Form identity and render/submission phase.
+		 * This runs when the form is shown and again when it's sent. Give the same answer
+		 * both times, or the form may refuse messages. The hash tells apart forms that
+		 * share one post or template.
+		 *
+		 * @param bool                                                                    $protect Whether to show the widget and check its token.
+		 * @param array{phase: string, form_id: string, form_hash: string, post_id: int} $context Form identity, and whether it's being shown (render) or sent (submission).
 		 */
 		return (bool) apply_filters( 'ran_turnstile_for_jetpack_forms_should_protect_form', true, $context );
 	}
 
-	/** Get form identity from Jetpack's rendered hidden fields. */
-	private static function get_form_context_from_html( $form_html ) {
+	/**
+	 * Get a form's identity from the hidden fields Jetpack puts in its HTML.
+	 *
+	 * @param string $form_html Rendered form HTML.
+	 * @return array{form_id: string, form_hash: string} Form identity, with empty strings for missing fields.
+	 */
+	private static function get_form_context_from_html( $form_html ): array {
 		$context = array(
 			'form_id'   => '',
 			'form_hash' => '',
@@ -282,28 +327,50 @@ final class Turnstile {
 		return $context;
 	}
 
-	/** Get form identity from Jetpack's submitted hidden fields. */
-	private static function get_submitted_form_context() {
+	/**
+	 * Get a form's identity from the hidden fields the browser sent.
+	 *
+	 * @return array{form_id: string, form_hash: string} Form identity, with empty strings for missing fields.
+	 */
+	private static function get_submitted_form_context(): array {
 		return array(
 			'form_id'   => isset( $_POST['contact-form-id'] ) ? sanitize_text_field( wp_unslash( $_POST['contact-form-id'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only routing context.
 			'form_hash' => isset( $_POST['contact-form-hash'] ) ? sanitize_text_field( wp_unslash( $_POST['contact-form-hash'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only routing context.
 		);
 	}
 
-	/** Insert plugin markup immediately before the form closes. */
-	private static function insert_before_form_end( $form_html, $markup ) {
+	/**
+	 * Insert markup just before the form closes.
+	 *
+	 * @param string $form_html Rendered form HTML.
+	 * @param string $markup    Markup to insert.
+	 * @return string Updated form HTML.
+	 */
+	private static function insert_before_form_end( $form_html, string $markup ) {
 		return str_replace( '</form>', $markup . '</form>', $form_html );
 	}
 
-	/** Whether rendered HTML contains an element with an exact class name. */
-	private static function has_class( $form_html, $class_name ) {
+	/**
+	 * Check whether any element in the form has a class. Text that mentions it doesn't count.
+	 *
+	 * @param string $form_html  Rendered form HTML.
+	 * @param string $class_name Exact class name.
+	 * @return bool True if an element has the class.
+	 */
+	private static function has_class( $form_html, string $class_name ): bool {
 		$processor = new \WP_HTML_Tag_Processor( $form_html );
 
 		return $processor->next_tag( array( 'class_name' => $class_name ) );
 	}
 
-	/** Whether rendered HTML contains an input with an exact field name. */
-	private static function has_input_named( $form_html, $field_name ) {
+	/**
+	 * Check whether the form has an input with a given name.
+	 *
+	 * @param string $form_html  Rendered form HTML.
+	 * @param string $field_name Exact field name.
+	 * @return bool True if there's a matching input.
+	 */
+	private static function has_input_named( $form_html, string $field_name ): bool {
 		$processor = new \WP_HTML_Tag_Processor( $form_html );
 
 		while ( $processor->next_tag( 'input' ) ) {
@@ -315,8 +382,15 @@ final class Turnstile {
 		return false;
 	}
 
-	/** Get a validated client IP address. */
-	private static function get_remote_ip() {
+	/**
+	 * Get the visitor's IP address, which helps Cloudflare judge the token.
+	 *
+	 * Proxy headers come first, and a visitor can fake them, so don't use this for
+	 * access decisions.
+	 *
+	 * @return string Valid IP address, or an empty string if there isn't one.
+	 */
+	private static function get_remote_ip(): string {
 		foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR' ) as $key ) {
 			if ( empty( $_SERVER[ $key ] ) || ! is_string( $_SERVER[ $key ] ) ) {
 				continue;
