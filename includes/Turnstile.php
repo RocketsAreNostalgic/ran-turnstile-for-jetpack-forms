@@ -235,7 +235,7 @@ final class Turnstile {
 	}
 
 	/**
-	 * Get the widget appearance for one form, ignoring any filtered value Cloudflare wouldn't know.
+	 * Get the widget appearance for one form, ignoring any filtered value except the two the plugin supports.
 	 *
 	 * @param array{form_id: string, form_hash: string} $context Jetpack form identity.
 	 * @return string Either always or interaction-only.

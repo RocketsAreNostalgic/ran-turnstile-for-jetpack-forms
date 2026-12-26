@@ -27,6 +27,7 @@ Then try the plugin on a test site with Jetpack, using Cloudflare's test keys:
 - [ ] With protection off, forms work as usual and have no Turnstile box.
 - [ ] With protection on and the always-pass keys, a message is sent, and Jetpack saves it and sends its notification.
 - [ ] With the always-fail keys, the message is refused, and the visitor is asked to try again.
+- [ ] With Cloudflare unreachable, the message is refused, and the visitor is asked to try again.
 - [ ] With two forms on one page, each has its own widget. After one is refused, only that form resets.
 - [ ] **Always show the Turnstile widget** changes the forms, but not the health check.
 - [ ] **Run health check** passes with the always-pass keys, and fails if you swap in the always-fail secret key. Neither saves a response.
