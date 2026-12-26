@@ -1,6 +1,6 @@
 # RAN Turnstile artwork studies — 19 July 2026
 
-These are original RocketAreNostalgic visual studies for **RAN Turnstile for
+These are original Rockets Are Nostalgic visual studies for **RAN Turnstile for
 Jetpack Forms**. They are drafts only and must not replace the final
 WordPress.org artwork until approved.
 
