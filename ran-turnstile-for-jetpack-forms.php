@@ -23,9 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// x-release-please-start-version
+// x-release-please-start-version.
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION', '0.4.4' );
-// x-release-please-end
+// x-release-please-end.
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_FILE', __FILE__ );
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

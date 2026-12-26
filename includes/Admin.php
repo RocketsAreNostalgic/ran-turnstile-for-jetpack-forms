@@ -1,6 +1,6 @@
 <?php
 /**
- * WordPress admin UI.
+ * Settings page in the WordPress admin.
  *
  * @package RAN_Turnstile_For_Jetpack_Forms
  */
@@ -12,26 +12,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Registers settings and troubleshooting UI.
+ * Shows the settings page, and runs the health check from it.
  */
 final class Admin {
 	/** Settings page slug. */
 	const PAGE_SLUG = 'ran-turnstile-for-jetpack-forms';
 
-	/** Shared shell style handle. */
+	/** Handle for the styles of the shared RAN page header. */
 	const SHELL_STYLE_HANDLE = 'ran-turnstile-for-jetpack-forms-admin-shell';
 
-	/** Consumer admin style handle. */
+	/** Handle for this plugin's own admin styles. */
 	const ADMIN_STYLE_HANDLE = 'ran-turnstile-for-jetpack-forms-admin';
 
-	/** Cloudflare diagnostics script handle. */
+	/** Handle for Cloudflare's script, which the health check needs. */
 	const HEALTH_SCRIPT_HANDLE = 'ran-turnstile-for-jetpack-forms-health';
 
-	/** Health transient prefix. */
+	/** Prefix for the last health check result, saved for each user. */
 	const HEALTH_TRANSIENT_PREFIX = 'ran_turnstile_for_jetpack_forms_health_';
 
-	/** Register hooks. */
-	public static function register() {
+	/**
+	 * Register the admin hooks.
+	 *
+	 * @return void
+	 */
+	public static function register(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
@@ -39,8 +43,12 @@ final class Admin {
 		add_filter( 'plugin_action_links_' . plugin_basename( RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_FILE ), array( __CLASS__, 'plugin_action_links' ) );
 	}
 
-	/** Add Settings submenu. */
-	public static function add_page() {
+	/**
+	 * Add the page to the Settings menu, for people who can manage options.
+	 *
+	 * @return void
+	 */
+	public static function add_page(): void {
 		add_options_page(
 			__( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
 			__( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
@@ -50,8 +58,12 @@ final class Admin {
 		);
 	}
 
-	/** Register independent option. */
-	public static function register_settings() {
+	/**
+	 * Register the settings, so WordPress cleans them before every save.
+	 *
+	 * @return void
+	 */
+	public static function register_settings(): void {
 		register_setting(
 			'ran_turnstile_for_jetpack_forms',
 			Settings::OPTION_NAME,
@@ -63,8 +75,15 @@ final class Admin {
 		);
 	}
 
-	/** Add Settings action link. */
-	public static function plugin_action_links( $links ) {
+	/**
+	 * Add a Settings link to the plugin's row on the Plugins page.
+	 *
+	 * The parameter has no native type, because other plugins can filter these links.
+	 *
+	 * @param array<int|string,string> $links Links WordPress already shows.
+	 * @return array<int|string,string> Links with Settings first.
+	 */
+	public static function plugin_action_links( $links ): array {
 		array_unshift(
 			$links,
 			sprintf(
@@ -77,15 +96,24 @@ final class Admin {
 		return $links;
 	}
 
-	/** Return the selected shell tab, defaulting invalid input to Overview. */
-	private static function get_active_tab() {
+	/**
+	 * Get the selected tab, falling back to Overview for anything unknown.
+	 *
+	 * @return string Either overview or settings.
+	 */
+	private static function get_active_tab(): string {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view selection.
 
 		return 'settings' === $tab ? 'settings' : 'overview';
 	}
 
-	/** Enqueue exact-screen styles and the conditional health-check widget. */
-	public static function enqueue_scripts( $hook_suffix ) {
+	/**
+	 * Load the page's styles, and Cloudflare's script only where the health check needs it.
+	 *
+	 * @param string $hook_suffix Current admin page. Untyped, because any plugin can fire this hook.
+	 * @return void
+	 */
+	public static function enqueue_scripts( $hook_suffix ): void {
 		if ( 'settings_page_' . self::PAGE_SLUG !== $hook_suffix ) {
 			return;
 		}
@@ -105,8 +133,12 @@ final class Admin {
 		);
 	}
 
-	/** Render the consumer-owned product overview and support links. */
-	private static function render_overview() {
+	/**
+	 * Show the Overview tab, with links to documentation and support.
+	 *
+	 * @return void
+	 */
+	private static function render_overview(): void {
 		?>
 		<div class="ran-turnstile-overview">
 			<section class="ran-turnstile-overview__panel" aria-labelledby="ran-turnstile-overview-title">
@@ -155,8 +187,14 @@ final class Admin {
 		<?php
 	}
 
-	/** Render settings and diagnostics. */
-	public static function render_page() {
+	/**
+	 * Show the settings page for people who can manage options.
+	 *
+	 * The saved secret key is never printed. Dots show that there is one.
+	 *
+	 * @return void
+	 */
+	public static function render_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -286,8 +324,12 @@ final class Admin {
 		<?php
 	}
 
-	/** Run the health check, then return to the section that shows its result. */
-	public static function run_health_check() {
+	/**
+	 * Run the health check, then return to the section that shows its result.
+	 *
+	 * @return void
+	 */
+	public static function run_health_check(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to run this health check.', 'ran-turnstile-for-jetpack-forms' ) );
 		}
@@ -302,8 +344,12 @@ final class Admin {
 		exit;
 	}
 
-	/** Render always-pass and always-fail key guidance. */
-	private static function render_local_testing_details() {
+	/**
+	 * Show Cloudflare's test keys, and the button that sets them up.
+	 *
+	 * @return void
+	 */
+	private static function render_local_testing_details(): void {
 		?>
 		<details class="ran-turnstile-details">
 			<summary><?php esc_html_e( 'Localhost test keys', 'ran-turnstile-for-jetpack-forms' ); ?></summary>
@@ -321,15 +367,24 @@ final class Admin {
 		<?php
 	}
 
-	/** Get non-stale health result. */
-	private static function get_health_result() {
+	/**
+	 * Get the current user's last health check result, if the settings haven't changed since.
+	 *
+	 * @return array<string,mixed>|false Saved result, or false if there isn't a current one.
+	 */
+	private static function get_health_result(): array|false {
 		$result = get_transient( self::HEALTH_TRANSIENT_PREFIX . get_current_user_id() );
 
 		return is_array( $result ) && ( $result['settings_hash'] ?? '' ) === Settings::get_health_hash() ? $result : false;
 	}
 
-	/** Render latest result table. */
-	private static function render_health_result( $health ) {
+	/**
+	 * Show the last health check result, or nothing if there isn't one.
+	 *
+	 * @param array<string,mixed>|false $health Saved result.
+	 * @return void
+	 */
+	private static function render_health_result( array|false $health ): void {
 		if ( ! is_array( $health ) ) {
 			return;
 		}

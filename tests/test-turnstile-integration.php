@@ -11,11 +11,11 @@ use RAN\TurnstileForJetpackForms\Settings;
 use RAN\TurnstileForJetpackForms\Turnstile;
 
 /**
- * Verify the standalone plugin without activating it on the Local site.
+ * Verify the plugin against the WordPress test library, without Jetpack or Cloudflare.
  */
 class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** Reset options and request state. */
-	public function set_up() {
+	public function set_up(): void {
 		parent::set_up();
 		delete_option( Settings::OPTION_NAME );
 		$GLOBALS['wp_settings_errors'] = array();
@@ -39,7 +39,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Restore request state. */
-	public function tear_down() {
+	public function tear_down(): void {
 		$_GET  = array();
 		$_POST = array();
 		unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['REMOTE_ADDR'] );
@@ -62,7 +62,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Obsolete page targeting remains harmless for an upgraded installation. */
-	public function test_existing_settings_ignore_obsolete_contact_page_id() {
+	public function test_existing_settings_ignore_obsolete_contact_page_id(): void {
 		update_option(
 			Settings::OPTION_NAME,
 			array(
@@ -81,7 +81,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Sanitization retains a blank secret and sets local keys intentionally. */
-	public function test_sanitize_retains_secret_and_supports_local_setup() {
+	public function test_sanitize_retains_secret_and_supports_local_setup(): void {
 		update_option( Settings::OPTION_NAME, array( 'turnstile_secret_key' => 'stored-secret' ) );
 
 		$settings = Settings::sanitize(
@@ -106,7 +106,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Every rendered Jetpack form receives its own widget and the script loads lazily. */
-	public function test_widget_is_added_to_every_jetpack_form() {
+	public function test_widget_is_added_to_every_jetpack_form(): void {
 		$this->configure_enabled_plugin();
 
 		$this->assertFalse( wp_script_is( Turnstile::SCRIPT_HANDLE, 'enqueued' ) );
@@ -124,7 +124,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** The one presentation toggle can force visible frontend widgets. */
-	public function test_visibility_toggle_and_filter_control_frontend_appearance() {
+	public function test_visibility_toggle_and_filter_control_frontend_appearance(): void {
 		$this->configure_enabled_plugin();
 		update_option(
 			Settings::OPTION_NAME,
@@ -148,7 +148,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** The admin exposes one toggle while keeping diagnostics visibly rendered. */
-	public function test_admin_visibility_toggle_does_not_hide_health_widget() {
+	public function test_admin_visibility_toggle_does_not_hide_health_widget(): void {
 		$this->configure_enabled_plugin();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_GET['tab'] = 'settings';
@@ -184,7 +184,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** A saved secret is represented by a non-secret placeholder and concise saved-state guidance. */
-	public function test_admin_secret_field_uses_safe_saved_indicator() {
+	public function test_admin_secret_field_uses_safe_saved_indicator(): void {
 		update_option( Settings::OPTION_NAME, array( 'turnstile_secret_key' => 'stored-secret-must-not-render' ) );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_GET['tab'] = 'settings';
@@ -199,7 +199,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** An empty secret field invites first-time configuration without a saved-state indicator. */
-	public function test_admin_secret_field_without_saved_secret_has_setup_guidance() {
+	public function test_admin_secret_field_without_saved_secret_has_setup_guidance(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_GET['tab'] = 'settings';
 
@@ -213,7 +213,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** The plugin-list Settings action opens Settings instead of the Overview landing page. */
-	public function test_plugin_list_settings_action_opens_settings_tab() {
+	public function test_plugin_list_settings_action_opens_settings_tab(): void {
 		$links = Admin::plugin_action_links( array() );
 
 		$this->assertCount( 1, $links );
@@ -222,7 +222,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Shared and consumer styles are exact-screen while Cloudflare stays conditional. */
-	public function test_admin_assets_keep_shell_independent_from_cloudflare() {
+	public function test_admin_assets_keep_shell_independent_from_cloudflare(): void {
 		Admin::enqueue_scripts( 'dashboard' );
 		$this->assertFalse( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
@@ -245,7 +245,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Overview is the default landing tab and replaces native Help with product context and owned support links. */
-	public function test_overview_is_the_default_tab_and_omits_settings_controls() {
+	public function test_overview_is_the_default_tab_and_omits_settings_controls(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		set_current_screen( 'settings_page_' . Admin::PAGE_SLUG );
 
@@ -281,13 +281,13 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Runtime hooks run late for collision detection and before Akismet for validation. */
-	public function test_runtime_hook_priorities_are_intentional() {
+	public function test_runtime_hook_priorities_are_intentional(): void {
 		$this->assertSame( PHP_INT_MAX, has_filter( 'jetpack_contact_form_html', array( Turnstile::class, 'append_widget' ) ) );
 		$this->assertSame( 5, has_filter( 'jetpack_contact_form_is_spam', array( Turnstile::class, 'validate_submission' ) ) );
 	}
 
 	/** Filtering the same form twice cannot duplicate its widget. */
-	public function test_widget_insertion_is_idempotent() {
+	public function test_widget_insertion_is_idempotent(): void {
 		$this->configure_enabled_plugin();
 
 		$once  = Turnstile::append_widget( $this->form_html() );
@@ -298,7 +298,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Disabled protection leaves forms and submissions untouched. */
-	public function test_disabled_plugin_leaves_forms_and_submissions_unchanged() {
+	public function test_disabled_plugin_leaves_forms_and_submissions_unchanged(): void {
 		$html     = $this->form_html();
 		$requests = 0;
 		add_filter(
@@ -316,7 +316,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** The public filter can consistently delegate one form to another integration. */
-	public function test_exclusion_filter_skips_rendering_and_submission() {
+	public function test_exclusion_filter_skips_rendering_and_submission(): void {
 		$this->configure_enabled_plugin();
 		$contexts = array();
 		$requests = 0;
@@ -349,7 +349,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Enabled protection fails closed when the browser provides no token. */
-	public function test_missing_token_fails_closed_without_http_request() {
+	public function test_missing_token_fails_closed_without_http_request(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission();
 		$requests = 0;
@@ -369,7 +369,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Jetpack 15.3 and earlier recheck saved messages, which have no token, without losing them to spam. */
-	public function test_spam_recheck_leaves_saved_messages_to_later_spam_filters() {
+	public function test_spam_recheck_leaves_saved_messages_to_later_spam_filters(): void {
 		$this->configure_enabled_plugin();
 		$akismet_reply = false;
 		$results       = array();
@@ -395,7 +395,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Submitted values cannot make a new message look like a recheck. */
-	public function test_recheck_values_do_not_bypass_verification() {
+	public function test_recheck_values_do_not_bypass_verification(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission();
 		$_POST['action'] = 'grunion_recheck_queue';
@@ -407,7 +407,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Successful validation sends a valid remote IP and preserves false state. */
-	public function test_validation_success_includes_valid_remote_ip() {
+	public function test_validation_success_includes_valid_remote_ip(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
 		$_SERVER['HTTP_CF_CONNECTING_IP'] = '203.0.113.9';
@@ -420,7 +420,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Invalid IP values are not forwarded to Cloudflare. */
-	public function test_validation_omits_invalid_remote_ip() {
+	public function test_validation_omits_invalid_remote_ip(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
 		$_SERVER['REMOTE_ADDR'] = 'not-an-ip';
@@ -432,7 +432,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Failed verification returns a visitor-safe WP_Error. */
-	public function test_validation_failure_returns_wp_error() {
+	public function test_validation_failure_returns_wp_error(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission( '101', 'form-hash', 'rejected-token' );
 		add_filter(
@@ -454,7 +454,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Existing spam and error states bypass Cloudflare unchanged. */
-	public function test_preexisting_spam_and_error_states_are_preserved() {
+	public function test_preexisting_spam_and_error_states_are_preserved(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
 		$requests = 0;
@@ -473,7 +473,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** A valid challenge continues into Akismet-like filters at priority ten. */
-	public function test_successful_turnstile_result_continues_to_akismet() {
+	public function test_successful_turnstile_result_continues_to_akismet(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
 		$captured_body = array();
@@ -493,7 +493,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** A later spam filter receives an existing Turnstile error unchanged. */
-	public function test_turnstile_error_is_preserved_for_later_spam_filters() {
+	public function test_turnstile_error_is_preserved_for_later_spam_filters(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission();
 		$received = null;
@@ -511,7 +511,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** A foreign widget is not duplicated or silently accepted as our own. */
-	public function test_foreign_turnstile_widget_fails_closed_as_a_conflict() {
+	public function test_foreign_turnstile_widget_fails_closed_as_a_conflict(): void {
 		$this->configure_enabled_plugin();
 		$foreign = str_replace(
 			'<div class="wp-block-button">',
@@ -535,7 +535,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Unrelated CAPTCHA markup is not mistaken for a Turnstile conflict. */
-	public function test_other_captcha_markup_does_not_disable_turnstile() {
+	public function test_other_captcha_markup_does_not_disable_turnstile(): void {
 		$this->configure_enabled_plugin();
 		$html = str_replace(
 			'<div class="wp-block-button">',
@@ -547,7 +547,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Text that happens to mention a class name is not a structural conflict. */
-	public function test_turnstile_class_names_in_text_do_not_suppress_widget() {
+	public function test_turnstile_class_names_in_text_do_not_suppress_widget(): void {
 		$this->configure_enabled_plugin();
 		$html = str_replace(
 			'<div class="wp-block-button">',
@@ -562,7 +562,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Always-pass keys are unavailable in production. */
-	public function test_production_environment_blocks_always_pass_keys() {
+	public function test_production_environment_blocks_always_pass_keys(): void {
 		update_option(
 			Settings::OPTION_NAME,
 			array(
@@ -578,7 +578,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Running the health check returns to the tab and section that show its result. */
-	public function test_health_check_returns_to_its_result() {
+	public function test_health_check_returns_to_its_result(): void {
 		$this->configure_enabled_plugin();
 		$body = null;
 		$this->mock_cloudflare_success( $body );
@@ -614,7 +614,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Health check reports global scope and the isolated Jetpack runtime accurately. */
-	public function test_health_check_reports_global_coverage_and_disabled_turnstile() {
+	public function test_health_check_reports_global_coverage_and_disabled_turnstile(): void {
 		$result   = HealthCheck::run();
 		$labels   = wp_list_pluck( $result['checks'], 'label' );
 		$statuses = wp_list_pluck( $result['checks'], 'status', 'label' );
@@ -627,7 +627,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/** Coverage cannot report success when enabled protection is misconfigured. */
-	public function test_health_check_reports_unusable_global_coverage() {
+	public function test_health_check_reports_unusable_global_coverage(): void {
 		update_option( Settings::OPTION_NAME, array( 'turnstile_enabled' => 1 ) );
 
 		$result   = HealthCheck::run();
@@ -636,8 +636,12 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( 'error', $statuses['Jetpack Forms coverage'] );
 	}
 
-	/** Configure enabled non-test keys. */
-	private function configure_enabled_plugin() {
+	/**
+	 * Turn protection on with keys that aren't Cloudflare's test keys.
+	 *
+	 * @return void
+	 */
+	private function configure_enabled_plugin(): void {
 		update_option(
 			Settings::OPTION_NAME,
 			array(
@@ -648,13 +652,26 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		);
 	}
 
-	/** Get representative Jetpack form HTML. */
-	private function form_html( $form_id = '101', $form_hash = 'form-hash' ) {
+	/**
+	 * Get HTML like a Jetpack form's, with its hidden fields and button.
+	 *
+	 * @param string $form_id   Jetpack form ID.
+	 * @param string $form_hash Jetpack form hash.
+	 * @return string Form HTML.
+	 */
+	private function form_html( string $form_id = '101', string $form_hash = 'form-hash' ): string {
 		return '<form class="jetpack-contact-form"><input type="hidden" name="contact-form-id" value="' . esc_attr( $form_id ) . '" /><input type="hidden" name="contact-form-hash" value="' . esc_attr( $form_hash ) . '" /><div class="wp-block-button"><button type="submit">Send</button></div></form>';
 	}
 
-	/** Prepare Jetpack form identity and an optional plugin-owned token. */
-	private function prepare_submission( $form_id = '101', $form_hash = 'form-hash', $token = '' ) {
+	/**
+	 * Fill the request the way a browser sends a Jetpack form.
+	 *
+	 * @param string $form_id   Jetpack form ID.
+	 * @param string $form_hash Jetpack form hash.
+	 * @param string $token     Turnstile token, or an empty string to leave it out.
+	 * @return void
+	 */
+	private function prepare_submission( string $form_id = '101', string $form_hash = 'form-hash', string $token = '' ): void {
 		$_POST = array(
 			'contact-form-id'   => $form_id,
 			'contact-form-hash' => $form_hash,
@@ -665,8 +682,13 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		}
 	}
 
-	/** Mock an accepted Cloudflare response and capture its request body. */
-	private function mock_cloudflare_success( &$captured_body ) {
+	/**
+	 * Answer as Cloudflare would for a valid token, and keep what was sent.
+	 *
+	 * @param array<string,string>|null $captured_body Filled with the request body.
+	 * @return void
+	 */
+	private function mock_cloudflare_success( ?array &$captured_body ): void {
 		add_filter(
 			'pre_http_request',
 			static function ( $preempt, $args, $url ) use ( &$captured_body ) {

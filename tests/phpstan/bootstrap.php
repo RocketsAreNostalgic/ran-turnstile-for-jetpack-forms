@@ -1,5 +1,9 @@
 <?php
-/** Analysis-only values for runtime-derived plugin paths and the WordPress duration constant. */
+/**
+ * Values PHPStan needs for constants that only exist while WordPress runs.
+ *
+ * @package RAN_Turnstile_For_Jetpack_Forms
+ */
 
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR', dirname( __DIR__, 2 ) . '/' );
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL', 'https://example.invalid/turnstile/' );

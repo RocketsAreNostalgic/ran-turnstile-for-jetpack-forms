@@ -1,6 +1,6 @@
 <?php
 /**
- * Safe plugin diagnostics.
+ * Health check for the settings page.
  *
  * @package RAN_Turnstile_For_Jetpack_Forms
  */
@@ -12,16 +12,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Runs read-only diagnostics, plus a user-requested Turnstile verification.
+ * Reports whether protection can work, without sending a message or saving a response.
  */
 final class HealthCheck {
 	/**
-	 * Run all checks.
+	 * Run every check, and test the keys with Cloudflare if protection is on.
 	 *
 	 * @param string $turnstile_token Token created by the settings-page widget.
-	 * @return array<string,mixed>
+	 * @return array{overall: string, checks: list<array{status: string, label: string, message: string}>} Worst status found, and one row for each check.
 	 */
-	public static function run( $turnstile_token = '' ) {
+	public static function run( $turnstile_token = '' ): array {
 		$checks  = array_merge(
 			self::check_runtime(),
 			self::check_coverage(),
@@ -46,16 +46,24 @@ final class HealthCheck {
 		);
 	}
 
-	/** Check plugin/Jetpack runtime. */
-	private static function check_runtime() {
+	/**
+	 * Check that this plugin and Jetpack Forms are loaded.
+	 *
+	 * @return list<array{status: string, label: string, message: string}> Result rows.
+	 */
+	private static function check_runtime(): array {
 		return array(
 			self::status( class_exists( __CLASS__ ), __( 'RAN Turnstile', 'ran-turnstile-for-jetpack-forms' ), __( 'RAN Turnstile for Jetpack Forms is loaded.', 'ran-turnstile-for-jetpack-forms' ), __( 'The plugin is not loaded correctly.', 'ran-turnstile-for-jetpack-forms' ) ),
 			self::status( class_exists( '\\Automattic\\Jetpack\\Forms\\ContactForm\\Contact_Form' ), __( 'Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ), __( 'Jetpack Forms is available.', 'ran-turnstile-for-jetpack-forms' ), __( 'Jetpack Forms is not available.', 'ran-turnstile-for-jetpack-forms' ) ),
 		);
 	}
 
-	/** Check the site-wide coverage state. */
-	private static function check_coverage() {
+	/**
+	 * Check whether the site's forms are protected.
+	 *
+	 * @return list<array{status: string, label: string, message: string}> Result rows.
+	 */
+	private static function check_coverage(): array {
 		if ( ! Settings::is_turnstile_enabled() ) {
 			return array( self::row( 'skipped', __( 'Jetpack Forms coverage', 'ran-turnstile-for-jetpack-forms' ), __( 'Site-wide Turnstile protection is disabled.', 'ran-turnstile-for-jetpack-forms' ) ) );
 		}
@@ -68,12 +76,14 @@ final class HealthCheck {
 	}
 
 	/**
-	 * Check credentials and optionally validate them.
+	 * Check that the keys are there, then ask Cloudflare to accept them.
 	 *
-	 * @param string $turnstile_token Token.
-	 * @return array<int,array<string,string>>
+	 * Cloudflare is only contacted if protection is on and the keys can be used.
+	 *
+	 * @param string $turnstile_token Token created by the settings-page widget.
+	 * @return list<array{status: string, label: string, message: string}> Result rows.
 	 */
-	private static function check_turnstile( $turnstile_token ) {
+	private static function check_turnstile( $turnstile_token ): array {
 		if ( ! Settings::is_turnstile_enabled() ) {
 			return array( self::row( 'skipped', __( 'Turnstile', 'ran-turnstile-for-jetpack-forms' ), __( 'Turnstile is disabled.', 'ran-turnstile-for-jetpack-forms' ) ) );
 		}
@@ -107,13 +117,30 @@ final class HealthCheck {
 		return $checks;
 	}
 
-	/** Build a pass/error row. */
-	private static function status( $condition, $label, $pass_message, $fail_message ) {
+	/**
+	 * Build a row that passes or fails on one condition.
+	 *
+	 * The text has no native type, because other plugins can filter translations.
+	 *
+	 * @param bool   $condition    Whether the check passed.
+	 * @param string $label        Translated name of the check.
+	 * @param string $pass_message Translated detail for a pass.
+	 * @param string $fail_message Translated detail for a failure.
+	 * @return array{status: string, label: string, message: string} Result row.
+	 */
+	private static function status( bool $condition, $label, $pass_message, $fail_message ): array {
 		return self::row( $condition ? 'pass' : 'error', $label, $condition ? $pass_message : $fail_message );
 	}
 
-	/** Build a status row. */
-	private static function row( $status, $label, $message ) {
+	/**
+	 * Build one row of the result table.
+	 *
+	 * @param string $status  One of pass, warning, error or skipped.
+	 * @param string $label   Translated name of the check.
+	 * @param string $message Translated detail.
+	 * @return array{status: string, label: string, message: string} Result row.
+	 */
+	private static function row( string $status, $label, $message ): array {
 		return array(
 			'status'  => $status,
 			'label'   => $label,
