@@ -30,10 +30,10 @@ Then try the plugin on a test site with Jetpack, using Cloudflare's test keys:
 - [ ] With Cloudflare unreachable, the message is refused, and the visitor is asked to try again.
 - [ ] With two forms on one page, each has its own widget. After one is refused, only that form resets.
 - [ ] **Always show the Turnstile widget** changes the forms, but not the health check.
-- [ ] **Run health check** passes with the always-pass keys, and fails if you swap in the always-fail secret key. Neither saves a response.
+- [ ] **Run health check** passes after **Set up always pass**, and fails after **Set up always fail**. Neither saves a response.
 - [ ] With Akismet on, a message that passes Turnstile is still checked for spam.
 - [ ] With another Turnstile plugin on the same form, there's no second box, and the form refuses messages.
-- [ ] On a site that WordPress treats as live, the always-pass keys are refused.
+- [ ] On a site that WordPress treats as live, the always-pass keys are refused, and there are no buttons to set up test keys.
 
 ## Changelogs
 

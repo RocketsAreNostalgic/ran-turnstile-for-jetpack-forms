@@ -143,76 +143,84 @@ msgstr ""
 msgid "Runs safe diagnostics without sending mail, submitting a form, or creating feedback posts. Cloudflare validation occurs only when you press the button."
 msgstr ""
 
-#: includes/Admin.php:303
-#: includes/Admin.php:307
+#: includes/Admin.php:304
+#: includes/Admin.php:308
 msgid "Run health check"
 msgstr ""
 
 #. translators: %s: current year.
-#: includes/Admin.php:319
+#: includes/Admin.php:320
 #, php-format
 msgid "Copyright © %s"
 msgstr ""
 
-#: includes/Admin.php:339
+#: includes/Admin.php:340
 msgid "Sorry, you are not allowed to run this health check."
 msgstr ""
 
-#: includes/Admin.php:362
+#: includes/Admin.php:366
 msgid "Local testing keys"
 msgstr ""
 
-#: includes/Admin.php:364
-msgid "For local development, use Cloudflare’s test keys. The setup button saves the always-pass pair and enables Turnstile."
+#: includes/Admin.php:370
+msgid "WordPress treats this as a live site, where test keys would make your forms refuse every message. To use them on a development site, set WP_ENVIRONMENT_TYPE to local, development or staging first."
 msgstr ""
 
-#: includes/Admin.php:365
-msgid "Set up local dev"
+#: includes/Admin.php:372
+msgid "Use Cloudflare’s test keys on a development site. Each button turns protection on, and replaces the keys you have saved."
 msgstr ""
 
-#: includes/Admin.php:367
+#: includes/Admin.php:377
 msgid "Always-pass site key"
 msgstr ""
 
-#: includes/Admin.php:371
+#: includes/Admin.php:381
 msgid "Always-pass secret key"
 msgstr ""
 
-#: includes/Admin.php:374
-msgid "Always-pass test keys are blocked when WordPress reports a production environment."
+#: includes/Admin.php:384
+msgid "Turnstile lets every message through."
 msgstr ""
 
-#: includes/Admin.php:376
+#: includes/Admin.php:388
 msgid "Always-fail site key"
 msgstr ""
 
-#: includes/Admin.php:380
+#: includes/Admin.php:392
 msgid "Always-fail secret key"
 msgstr ""
 
-#: includes/Admin.php:383
-msgid "Use the always-fail pair only when testing validation errors, failed health checks, and visitor retry messaging."
+#: includes/Admin.php:395
+msgid "Turnstile refuses every message, so you can see what visitors see. The health check fails too."
+msgstr ""
+
+#: includes/Admin.php:399
+msgid "Set up always pass"
+msgstr ""
+
+#: includes/Admin.php:400
+msgid "Set up always fail"
 msgstr ""
 
 #. translators: %s: health-check status.
-#: includes/Admin.php:412
+#: includes/Admin.php:431
 #, php-format
 msgid "Latest result: %s"
 msgstr ""
 
-#: includes/Admin.php:414
+#: includes/Admin.php:433
 msgid "Check"
 msgstr ""
 
-#: includes/Admin.php:414
+#: includes/Admin.php:433
 msgid "Status"
 msgstr ""
 
-#: includes/Admin.php:414
+#: includes/Admin.php:433
 msgid "Detail"
 msgstr ""
 
-#: includes/Admin.php:419
+#: includes/Admin.php:438
 msgid "FAIL"
 msgstr ""
 
@@ -300,7 +308,7 @@ msgid "Turnstile validation"
 msgstr ""
 
 #: includes/HealthCheck.php:110
-msgid "No token was submitted. Run the health check after the widget loads."
+msgid "Cloudflare’s box didn’t pass, so there was no result to check. If it shows an error, make sure your site key is right, and that Cloudflare has this site’s address."
 msgstr ""
 
 #: includes/HealthCheck.php:115

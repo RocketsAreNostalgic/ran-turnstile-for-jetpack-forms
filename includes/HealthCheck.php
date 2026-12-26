@@ -107,7 +107,7 @@ final class HealthCheck {
 		}
 
 		if ( '' === $turnstile_token ) {
-			$checks[] = self::row( 'error', __( 'Turnstile validation', 'ran-turnstile-for-jetpack-forms' ), __( 'No token was submitted. Run the health check after the widget loads.', 'ran-turnstile-for-jetpack-forms' ) );
+			$checks[] = self::row( 'error', __( 'Turnstile validation', 'ran-turnstile-for-jetpack-forms' ), __( 'Cloudflare’s box didn’t pass, so there was no result to check. If it shows an error, make sure your site key is right, and that Cloudflare has this site’s address.', 'ran-turnstile-for-jetpack-forms' ) );
 			return $checks;
 		}
 

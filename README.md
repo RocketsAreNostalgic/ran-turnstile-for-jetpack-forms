@@ -50,13 +50,13 @@ define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SITE_KEY', '...' );
 define( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY', '...' );
 ```
 
-These are used instead of any keys saved in the settings.
+These are used instead of any keys saved in the settings, including Cloudflare's test keys.
 
 ### Test on a development site
 
-On the **Settings** tab, open **Local testing keys** and choose **Set up local dev**. This saves Cloudflare's test keys, which let everything through, and turns on protection.
+On the **Settings** tab, open **Local testing keys** and choose **Set up always pass** or **Set up always fail**. Each one turns on protection and replaces your saved keys with a pair of Cloudflare's test keys. One pair lets every message through, and the other refuses them all, so you can check what visitors see.
 
-The plugin won't use those keys on a live site. WordPress treats every site as live unless `WP_ENVIRONMENT_TYPE` says otherwise, so set it to `local`, `development` or `staging` first. If you don't, your forms will refuse every message.
+The buttons aren't there on a live site, where either pair would make your forms refuse every message. WordPress treats every site as live unless `WP_ENVIRONMENT_TYPE` says otherwise, so set it to `local`, `development` or `staging` first.
 
 ### Leave a form out
 

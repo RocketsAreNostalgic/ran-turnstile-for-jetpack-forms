@@ -75,7 +75,7 @@ final class Settings {
 	 * Clean the settings before WordPress saves them.
 	 *
 	 * A blank secret key keeps the saved one, because the form never shows it. The
-	 * **Set up local dev** button turns protection on with Cloudflare's always-pass keys.
+	 * buttons for test keys turn protection on with one of Cloudflare's pairs.
 	 *
 	 * @param mixed $input Submitted settings. WordPress can pass any type.
 	 * @return array{turnstile_enabled: int, turnstile_always_visible: int, turnstile_site_key: string, turnstile_secret_key: string} Settings to save.
@@ -92,10 +92,16 @@ final class Settings {
 		$secret_key                       = sanitize_text_field( $input['turnstile_secret_key'] ?? '' );
 		$settings['turnstile_secret_key'] = '' === $secret_key ? (string) ( $current['turnstile_secret_key'] ?? '' ) : $secret_key;
 
-		if ( ! empty( $input['turnstile_setup_local_dev'] ) ) {
-			$settings['turnstile_enabled']    = 1;
-			$settings['turnstile_site_key']   = self::TURNSTILE_TEST_SITE_KEY;
-			$settings['turnstile_secret_key'] = self::TURNSTILE_TEST_SECRET_KEY;
+		$test_keys = array(
+			'pass' => array( self::TURNSTILE_TEST_SITE_KEY, self::TURNSTILE_TEST_SECRET_KEY ),
+			'fail' => array( self::TURNSTILE_FAIL_TEST_SITE_KEY, self::TURNSTILE_FAIL_TEST_SECRET_KEY ),
+		);
+		$pair      = $input['turnstile_test_keys'] ?? null;
+
+		if ( 'pass' === $pair || 'fail' === $pair ) {
+			$settings['turnstile_enabled'] = 1;
+
+			list( $settings['turnstile_site_key'], $settings['turnstile_secret_key'] ) = $test_keys[ $pair ];
 		}
 
 		return $settings;
