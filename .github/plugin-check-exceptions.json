@@ -7,8 +7,7 @@
 	{
 		"code": "PluginCheck.CodeAnalysis.Offloading.OffloadedContent",
 		"file": "includes/Admin.php",
-		"count": 3,
-		"reason": "These are three links to Cloudflare's Turnstile documentation in the Overview tab. The plugin doesn't load anything from them."
+		"reason": "This is a link to Cloudflare's Turnstile documentation in the Overview tab. The plugin doesn't load anything from it."
 	},
 	{
 		"code": "PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent",

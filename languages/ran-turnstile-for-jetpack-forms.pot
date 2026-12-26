@@ -18,9 +18,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-turnstile-for-jetpack-forms.php
-#: includes/Admin.php:53
-#: includes/Admin.php:54
-#: includes/Admin.php:218
+#: includes/Admin.php:56
+#: includes/Admin.php:57
+#: includes/Admin.php:205
 msgid "RAN Turnstile for Jetpack Forms"
 msgstr ""
 
@@ -36,7 +36,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-turnstile-for-jetpack-forms.php
-#: includes/Admin.php:220
+#: includes/Admin.php:207
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -45,203 +45,182 @@ msgstr ""
 msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
-#: includes/Admin.php:92
-#: includes/Admin.php:239
+#: includes/Admin.php:95
+#: includes/Admin.php:227
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:150
-msgid "Cloudflare Turnstile + Jetpack Forms"
-msgstr ""
-
 #: includes/Admin.php:151
-msgid "Turnstile protection for Jetpack Forms"
+msgid "Protects your Jetpack forms with Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Admin.php:154
-msgid "RAN Turnstile for Jetpack Forms adds Cloudflare Turnstile verification to every Jetpack Form on your site while preserving Jetpack’s existing form and Akismet workflow."
+#: includes/Admin.php:153
+msgid "RAN Turnstile for Jetpack Forms puts Cloudflare Turnstile in front of every Jetpack form on your site. Add your Cloudflare keys once, and any form you add later is covered too."
 msgstr ""
 
-#: includes/Admin.php:155
-msgid "The plugin renders a Turnstile challenge with each protected form and verifies its token before the Jetpack submission continues. Configuration is site-wide; use the Settings tab to add credentials, choose the widget presentation and run a health check."
+#: includes/Admin.php:157
+msgid "What your visitors see"
 msgstr ""
 
-#: includes/Admin.php:159
-msgid "Documentation and support"
-msgstr ""
-
-#: includes/Admin.php:162
-#: includes/Admin.php:164
-#: includes/HealthCheck.php:57
-msgid "Jetpack Forms"
+#: includes/Admin.php:158
+msgid "Turnstile checks their browser in the background, and they press Send as usual. If Cloudflare isn’t sure about them, a box to tick appears at the bottom of the form."
 msgstr ""
 
 #: includes/Admin.php:165
-msgid "How to create a WordPress contact form"
+msgid "Documentation and support"
 msgstr ""
 
-#: includes/Admin.php:166
+#: includes/Admin.php:167
+msgid "Read the documentation"
+msgstr ""
+
+#: includes/Admin.php:168
+msgid "Turnstile documentation"
+msgstr ""
+
+#: includes/Admin.php:169
 msgid "Jetpack Form block support"
 msgstr ""
 
 #: includes/Admin.php:170
-#: includes/Admin.php:255
-msgid "Cloudflare Turnstile"
-msgstr ""
-
-#: includes/Admin.php:172
-msgid "Turnstile documentation"
-msgstr ""
-
-#: includes/Admin.php:173
-#: includes/HealthCheck.php:110
-#: includes/HealthCheck.php:115
-msgid "Turnstile validation"
-msgstr ""
-
-#: includes/Admin.php:174
-msgid "Turnstile testing keys"
-msgstr ""
-
-#: includes/Admin.php:178
-msgid "Plugin support"
-msgstr ""
-
-#: includes/Admin.php:180
 msgid "Report an issue on GitHub"
 msgstr ""
 
-#: includes/Admin.php:181
-msgid "Plugin repository"
-msgstr ""
-
-#: includes/Admin.php:231
+#: includes/Admin.php:218
 #: includes/HealthCheck.php:56
 msgid "RAN Turnstile"
 msgstr ""
 
-#: includes/Admin.php:234
+#: includes/Admin.php:222
 msgid "Overview"
 msgstr ""
 
-#: includes/Admin.php:258
+#: includes/Admin.php:244
+msgid "Cloudflare Turnstile"
+msgstr ""
+
+#: includes/Admin.php:245
 msgid "Enable Turnstile protection for all Jetpack forms"
 msgstr ""
 
-#: includes/Admin.php:259
-msgid "Jetpack Akismet can remain enabled. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin."
+#: includes/Admin.php:246
+msgid "If you use Akismet, keep it on. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin."
 msgstr ""
 
-#: includes/Admin.php:262
-msgid "Always show the Turnstile widget"
-msgstr ""
-
-#: includes/Admin.php:263
-msgid "Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible."
-msgstr ""
-
-#: includes/Admin.php:266
+#: includes/Admin.php:248
 msgid "Site key"
 msgstr ""
 
-#: includes/Admin.php:270
+#: includes/Admin.php:252
 msgid "Secret key"
 msgstr ""
 
-#: includes/Admin.php:278
+#: includes/Admin.php:260
 msgid "Cloudflare secret saved."
 msgstr ""
 
-#: includes/Admin.php:280
+#: includes/Admin.php:262
 msgid "Enter the Cloudflare secret key. After it is saved, this field will show dots instead of the key."
 msgstr ""
 
-#: includes/Admin.php:285
-msgid "Local testing"
+#: includes/Admin.php:270
+msgid "Turnstile widget"
 msgstr ""
 
-#: includes/Admin.php:290
+#: includes/Admin.php:271
+msgid "Always show the Turnstile widget"
+msgstr ""
+
+#: includes/Admin.php:272
+msgid "Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible."
+msgstr ""
+
+#: includes/Admin.php:276
 msgid "Save settings"
 msgstr ""
 
-#: includes/Admin.php:294
+#: includes/Admin.php:279
+msgid "Local testing"
+msgstr ""
+
+#: includes/Admin.php:287
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/Admin.php:296
+#: includes/Admin.php:288
 msgid "Runs safe diagnostics without sending mail, submitting a form, or creating feedback posts. Cloudflare validation occurs only when you press the button."
 msgstr ""
 
-#: includes/Admin.php:302
-#: includes/Admin.php:306
+#: includes/Admin.php:294
+#: includes/Admin.php:298
 msgid "Run health check"
 msgstr ""
 
 #. translators: %s: current year.
-#: includes/Admin.php:318
+#: includes/Admin.php:310
 #, php-format
 msgid "Copyright © %s"
 msgstr ""
 
-#: includes/Admin.php:338
+#: includes/Admin.php:330
 msgid "Sorry, you are not allowed to run this health check."
 msgstr ""
 
-#: includes/Admin.php:359
+#: includes/Admin.php:351
 msgid "Localhost test keys"
 msgstr ""
 
-#: includes/Admin.php:361
+#: includes/Admin.php:353
 msgid "For local development, use Cloudflare’s test keys. The setup button saves the always-pass pair and enables Turnstile."
 msgstr ""
 
-#: includes/Admin.php:362
+#: includes/Admin.php:354
 msgid "Set up local dev"
 msgstr ""
 
-#: includes/Admin.php:363
+#: includes/Admin.php:356
 msgid "Always-pass site key"
 msgstr ""
 
-#: includes/Admin.php:364
+#: includes/Admin.php:360
 msgid "Always-pass secret key"
 msgstr ""
 
-#: includes/Admin.php:365
+#: includes/Admin.php:363
 msgid "Always-pass test keys are blocked when WordPress reports a production environment."
 msgstr ""
 
-#: includes/Admin.php:366
+#: includes/Admin.php:365
 msgid "Always-fail site key"
 msgstr ""
 
-#: includes/Admin.php:367
+#: includes/Admin.php:369
 msgid "Always-fail secret key"
 msgstr ""
 
-#: includes/Admin.php:368
+#: includes/Admin.php:372
 msgid "Use the always-fail pair only when testing validation errors, failed health checks, and visitor retry messaging."
 msgstr ""
 
 #. translators: %s: health-check status.
-#: includes/Admin.php:397
+#: includes/Admin.php:401
 #, php-format
 msgid "Latest result: %s"
 msgstr ""
 
-#: includes/Admin.php:399
+#: includes/Admin.php:403
 msgid "Check"
 msgstr ""
 
-#: includes/Admin.php:399
+#: includes/Admin.php:403
 msgid "Status"
 msgstr ""
 
-#: includes/Admin.php:399
+#: includes/Admin.php:403
 msgid "Detail"
 msgstr ""
 
-#: includes/Admin.php:404
+#: includes/Admin.php:408
 msgid "FAIL"
 msgstr ""
 
@@ -251,6 +230,10 @@ msgstr ""
 
 #: includes/HealthCheck.php:56
 msgid "The plugin is not loaded correctly."
+msgstr ""
+
+#: includes/HealthCheck.php:57
+msgid "Jetpack Forms"
 msgstr ""
 
 #: includes/HealthCheck.php:57
@@ -317,6 +300,11 @@ msgstr ""
 
 #: includes/HealthCheck.php:101
 msgid "Cloudflare always-pass test keys are blocked in a production environment."
+msgstr ""
+
+#: includes/HealthCheck.php:110
+#: includes/HealthCheck.php:115
+msgid "Turnstile validation"
 msgstr ""
 
 #: includes/HealthCheck.php:110

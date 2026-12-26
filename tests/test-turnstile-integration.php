@@ -36,6 +36,8 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		wp_deregister_style( Admin::SHELL_STYLE_HANDLE );
 		wp_dequeue_style( Admin::ADMIN_STYLE_HANDLE );
 		wp_deregister_style( Admin::ADMIN_STYLE_HANDLE );
+		wp_dequeue_style( Admin::UI_STYLE_HANDLE );
+		wp_deregister_style( Admin::UI_STYLE_HANDLE );
 	}
 
 	/** Restore request state. */
@@ -57,6 +59,8 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		wp_deregister_style( Admin::SHELL_STYLE_HANDLE );
 		wp_dequeue_style( Admin::ADMIN_STYLE_HANDLE );
 		wp_deregister_style( Admin::ADMIN_STYLE_HANDLE );
+		wp_dequeue_style( Admin::UI_STYLE_HANDLE );
+		wp_deregister_style( Admin::UI_STYLE_HANDLE );
 		set_current_screen( 'front' );
 		parent::tear_down();
 	}
@@ -171,17 +175,36 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-header\.svg[^"]*" width="1200" height="84"#', $html );
 		$this->assertStringContainsString( 'ran-admin-shell__navigation', $html );
 		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
-		$this->assertStringContainsString( '>Settings</a>', $html );
-		$this->assertStringContainsString( '>Overview</a>', $html );
+		$this->assertStringContainsString( '>Settings<', $html );
+		$this->assertStringContainsString( '>Overview<', $html );
 		$this->assertStringNotContainsString( '>Other</a>', $html );
 		$this->assertStringNotContainsString( 'ran-admin-shell__actions', $html );
 		$shell_position = strpos( $html, 'class="ran-admin-shell' );
-		$wrap_position  = strpos( $html, '<div class="wrap">' );
+		$wrap_position  = strpos( $html, '<div class="wrap ran-turnstile-settings">' );
 		$this->assertNotFalse( $shell_position );
 		$this->assertNotFalse( $wrap_position );
 		$this->assertLessThan( $wrap_position, $shell_position );
+		$this->assertSame( 1, substr_count( $html, 'ran-section-navigation__indicator' ) );
+		$this->assertSame( 4, substr_count( $html, '<section ' ) );
+		$this->assertMatchesRegularExpression( '#<form id="ran-turnstile-settings"(?:(?!</form>)[\s\S])+id="ran-turnstile-local-testing"(?:(?!</form>)[\s\S])+\[turnstile_setup_local_dev\]#', $html );
 		$this->assertStringContainsString( 'only when Cloudflare requires visitor interaction (recommended)', $html );
 		$this->assertMatchesRegularExpression( '/id="ran-turnstile-for-jetpack-forms-health-check-form"[\s\S]+class="cf-turnstile"[^>]+data-appearance="always"/', $html );
+	}
+
+	/** Pressing Enter in a field uses the form's first submit button, so that has to be Save. */
+	public function test_enter_saves_settings_instead_of_test_keys(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['tab'] = 'settings';
+
+		ob_start();
+		Admin::render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertSame( 1, preg_match( '#<form id="ran-turnstile-settings"[\s\S]+?</form>#', $html, $form ) );
+		preg_match_all( '#<(?:button|input)\b[^>]*type="submit"[^>]*>#', $form[0], $buttons );
+		$this->assertCount( 2, $buttons[0] );
+		$this->assertStringContainsString( 'name="submit"', $buttons[0][0] );
+		$this->assertStringContainsString( '[turnstile_setup_local_dev]', $buttons[0][1] );
 	}
 
 	/** A saved secret is represented by a non-secret placeholder and concise saved-state guidance. */
@@ -227,10 +250,12 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		Admin::enqueue_scripts( 'dashboard' );
 		$this->assertFalse( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 
 		Admin::enqueue_scripts( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
 
 		$this->configure_enabled_plugin();
@@ -257,26 +282,22 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( array(), get_current_screen()->get_help_tabs() );
 		$this->assertSame( 1, substr_count( $html, '<h1 ' ) );
 		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
-		$overview_position = strpos( $html, '>Overview</a>' );
-		$settings_position = strpos( $html, '>Settings</a>' );
+		$overview_position = strpos( $html, '>Overview<' );
+		$settings_position = strpos( $html, '>Settings<' );
 		$this->assertNotFalse( $overview_position );
 		$this->assertNotFalse( $settings_position );
 		$this->assertLessThan( $settings_position, $overview_position );
 		$this->assertStringContainsString( 'Copyright © ' . wp_date( 'Y' ), $html );
 		$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic"', $html );
 		$this->assertStringContainsString( '>Rockets Are Nostalgic</a>', $html );
-		$this->assertStringContainsString( 'Turnstile protection for Jetpack Forms', $html );
-		$this->assertStringContainsString( 'Cloudflare Turnstile + Jetpack Forms', $html );
-		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-mark\.svg[^"]*" width="32" height="32" alt=""#', $html );
+		$this->assertStringContainsString( 'Protects your Jetpack forms with Cloudflare Turnstile', $html );
+		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-mark\.svg[^"]*" width="48" height="48" alt=""#', $html );
+		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-overview\.svg[^"]*" width="1200" height="676" alt=""#', $html );
 		$this->assertDoesNotMatchRegularExpression( '#assets/(?!ran-turnstile-)[^"]+\.svg#', $html );
-		$this->assertStringContainsString( 'https://jetpack.com/forms/', $html );
-		$this->assertStringContainsString( 'https://jetpack.com/resources/wordpress-contact-form/', $html );
-		$this->assertStringContainsString( 'https://jetpack.com/support/jetpack-blocks/contact-form/', $html );
-		$this->assertStringContainsString( 'https://developers.cloudflare.com/turnstile/', $html );
-		$this->assertStringContainsString( 'https://developers.cloudflare.com/turnstile/get-started/server-side-validation/', $html );
-		$this->assertStringContainsString( 'https://developers.cloudflare.com/turnstile/troubleshooting/testing/', $html );
-		$this->assertStringContainsString( 'https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues', $html );
-		$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms" target=', $html );
+		$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms#readme"', $html );
+		$this->assertStringContainsString( 'href="https://developers.cloudflare.com/turnstile/"', $html );
+		$this->assertStringContainsString( 'href="https://jetpack.com/support/jetpack-blocks/contact-form/"', $html );
+		$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues"', $html );
 		$this->assertStringNotContainsString( Settings::OPTION_NAME . '[turnstile_enabled]', $html );
 		$this->assertStringNotContainsString( 'ran-turnstile-for-jetpack-forms-health-check-form', $html );
 	}

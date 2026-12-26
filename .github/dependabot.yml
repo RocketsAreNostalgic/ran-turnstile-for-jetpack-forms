@@ -34,6 +34,14 @@ updates:
                     'version-update:semver-minor',
                     'version-update:semver-patch',
                 ]
+          # wp-ui-static reads the styles of this exact version. Update them together.
+          - dependency-name: '@wordpress/ui'
+            update-types:
+                [
+                    'version-update:semver-major',
+                    'version-update:semver-minor',
+                    'version-update:semver-patch',
+                ]
       groups:
           npm:
               applies-to: version-updates
