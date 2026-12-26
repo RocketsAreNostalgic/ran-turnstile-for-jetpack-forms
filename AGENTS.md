@@ -68,6 +68,13 @@ The card styles in `assets/ran-turnstile-ui.css`, and the `.json` file beside it
 come from `@wordpress/ui`. Don't edit them. Run `pnpm run build:ui` and commit
 both files. The ZIP leaves out the `.json` file.
 
+The **Local testing keys** card is the real `CollapsibleCard` from `@wordpress/ui`.
+Edit `src/ran-collapsible-card.js`, run `pnpm run build:card`, and commit the
+`.js` and `.licenses.txt` files it writes to `assets/`. Don't edit those two.
+`assets/ran-collapsible-card.css` is written by hand, for the `<details>` people get
+if the script doesn't run. Other RAN plugins can copy these files, so keep this
+plugin's names out of them.
+
 `scripts/build-release.sh` builds from `release-contents.txt`,
 validates the archive, refuses to overwrite an existing archive, and writes to
 `dist/` unless an output directory is supplied.
@@ -85,7 +92,8 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   browser and Node globals, and the BEM element class-name exception used by
   its admin CSS. Generated `assets/ran-admin-shell.css` is excluded from frontend
   lint/format checks and remains protected by the immutable Composer parity gate.
-  Generated `assets/ran-turnstile-ui.*` is excluded too, and `pnpm check` covers it.
+  Generated `assets/ran-turnstile-ui.*` and the built collapsible card are excluded
+  too, and `pnpm check` covers them.
   ESLint and Prettier cover the whole repository apart from the paths in
   `eslint.config.mjs` and `.prettierignore`; Stylelint covers CSS under `assets/`.
 - `composer check` is the deterministic standards, PHP syntax, syntax-regression and static-analysis contract consumed

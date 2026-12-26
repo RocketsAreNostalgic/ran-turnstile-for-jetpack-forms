@@ -64,11 +64,13 @@
 }
 
 .ran-turnstile-settings section > div > :first-child,
+.ran-turnstile-testing-keys > :first-child,
 .ran-turnstile-settings h3 {
 	margin-block-start: 0;
 }
 
-.ran-turnstile-settings section > div > :last-child {
+.ran-turnstile-settings section > div > :last-child,
+.ran-turnstile-testing-keys > :last-child {
 	margin-block-end: 0;
 }
 
@@ -132,11 +134,6 @@
 
 .ran-turnstile-field input {
 	max-inline-size: 100%;
-}
-
-.ran-turnstile-details summary {
-	cursor: pointer;
-	font-weight: 600;
 }
 
 .ran-turnstile-health-actions {

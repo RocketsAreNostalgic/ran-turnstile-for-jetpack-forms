@@ -108,6 +108,10 @@ Jetpack handles the form itself under its own terms. See the [Jetpack Privacy Ce
 
 This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/). It isn't affiliated with Cloudflare, Automattic or Jetpack. We also make [other WordPress plugins](https://wordpress.org/plugins/author/rocketsarenostalgic/).
 
+== Source code ==
+
+`assets/ran-collapsible-card.js` is minified. It's built from `src/ran-collapsible-card.js` and WordPress's own `@wordpress/ui` package. The source and the build command are [on GitHub](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms).
+
 == Screenshots ==
 
 1. A booking inquiry form as most visitors see it, with nothing extra to do.

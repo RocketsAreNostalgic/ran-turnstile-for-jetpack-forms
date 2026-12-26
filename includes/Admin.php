@@ -24,6 +24,9 @@ final class Admin {
 	/** Handle for the card styles, which come from WordPress. */
 	const UI_STYLE_HANDLE = 'ran-turnstile-for-jetpack-forms-ui';
 
+	/** Handle for the collapsible card's script, and for the styles it has without the script. */
+	const CARD_HANDLE = 'ran-turnstile-for-jetpack-forms-collapsible-card';
+
 	/** Handle for this plugin's own admin styles. */
 	const ADMIN_STYLE_HANDLE = 'ran-turnstile-for-jetpack-forms-admin';
 
@@ -111,7 +114,8 @@ final class Admin {
 	}
 
 	/**
-	 * Load the page's styles, and Cloudflare's script only where the health check needs it.
+	 * Load the page's styles, the collapsible card on the Settings tab, and Cloudflare's
+	 * script only where the health check needs it.
 	 *
 	 * @param string $hook_suffix Current admin page. Untyped, because any plugin can fire this hook.
 	 * @return void
@@ -125,7 +129,14 @@ final class Admin {
 		wp_enqueue_style( self::UI_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-turnstile-ui.css', array(), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::ADMIN_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/admin.css', array( self::SHELL_STYLE_HANDLE, self::UI_STYLE_HANDLE ), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
 
-		if ( 'settings' !== self::get_active_tab() || ! Settings::can_use_turnstile() ) {
+		if ( 'settings' !== self::get_active_tab() ) {
+			return;
+		}
+
+		wp_enqueue_style( self::CARD_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.css', array(), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
+		wp_enqueue_script( self::CARD_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.js', array( 'wp-element' ), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION, true );
+
+		if ( ! Settings::can_use_turnstile() ) {
 			return;
 		}
 
@@ -274,11 +285,8 @@ final class Admin {
 				</section>
 				<?php // Save comes before the test keys, because Enter in a field uses the form's first submit button. ?>
 				<?php submit_button( __( 'Save settings', 'ran-turnstile-for-jetpack-forms' ) ); ?>
-				<section id="ran-turnstile-local-testing" class="ran-turnstile-ui-card ran-turnstile-ui-box-sizing" aria-labelledby="ran-turnstile-local-testing-title">
-					<div class="ran-turnstile-ui-card__content">
-						<h2 id="ran-turnstile-local-testing-title"><?php esc_html_e( 'Local testing', 'ran-turnstile-for-jetpack-forms' ); ?></h2>
-						<?php self::render_local_testing_details(); ?>
-					</div>
+				<section id="ran-turnstile-local-testing" aria-labelledby="ran-turnstile-local-testing-title">
+					<?php self::render_local_testing_details(); ?>
 				</section>
 			</form>
 
@@ -343,13 +351,15 @@ final class Admin {
 	/**
 	 * Show Cloudflare's test keys, and the button that sets them up.
 	 *
+	 * The card's script replaces the details element, and keeps its contents.
+	 *
 	 * @return void
 	 */
 	private static function render_local_testing_details(): void {
 		?>
-		<details class="ran-turnstile-details">
-			<summary><?php esc_html_e( 'Localhost test keys', 'ran-turnstile-for-jetpack-forms' ); ?></summary>
-			<div>
+		<details data-ran-collapsible-card>
+			<summary><h2 id="ran-turnstile-local-testing-title"><?php esc_html_e( 'Local testing keys', 'ran-turnstile-for-jetpack-forms' ); ?></h2></summary>
+			<div class="ran-turnstile-testing-keys">
 				<p><?php esc_html_e( 'For local development, use Cloudflare’s test keys. The setup button saves the always-pass pair and enables Turnstile.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
 				<p><button class="button button-secondary" type="submit" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_setup_local_dev]" value="1"><?php esc_html_e( 'Set up local dev', 'ran-turnstile-for-jetpack-forms' ); ?></button></p>
 				<div class="ran-turnstile-field">

@@ -1,0 +1,79 @@
+/*
+ * The `<details>` that src/ran-collapsible-card.js replaces with a collapsible card.
+ *
+ * It has the card's size, spacing and text, so nothing moves when the script takes
+ * over, and it's what people see if the script doesn't run. The values are the
+ * defaults of the card in @wordpress/ui. The content goes in one `<div>` after the
+ * `<summary>`.
+ */
+
+details[data-ran-collapsible-card] {
+	background-color: #fff;
+	border: 1px solid #dbdbdb;
+	border-radius: 8px;
+	box-sizing: border-box;
+	color: #1e1e1e;
+}
+
+details[data-ran-collapsible-card] > summary {
+	border-radius: inherit;
+	column-gap: 8px;
+	cursor: pointer;
+	display: grid;
+	grid-template-columns: 1fr 24px;
+	list-style: none;
+	padding: 24px;
+}
+
+details[data-ran-collapsible-card] > summary::-webkit-details-marker {
+	display: none;
+}
+
+details[data-ran-collapsible-card] > summary:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+	outline-offset: -4px;
+}
+
+details[data-ran-collapsible-card] > summary > * {
+	color: #707070;
+	font-family:
+		-apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu,
+		Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 13px;
+	grid-column: 1;
+	line-height: 20px;
+}
+
+details[data-ran-collapsible-card] > summary > :is(h1, h2, h3, h4, h5, h6) {
+	color: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0;
+}
+
+/* The card's arrow. The negative margin keeps it from making the first line taller. */
+details[data-ran-collapsible-card] > summary::after {
+	background: currentcolor;
+	block-size: 24px;
+	content: "";
+	grid-column: 2;
+	grid-row: 1;
+	margin-block: -2px;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M7 11L12 15L17 11'/%3E%3C/svg%3E");
+}
+
+details[data-ran-collapsible-card][open] > summary::after {
+	rotate: 180deg;
+}
+
+details[data-ran-collapsible-card] > div {
+	padding: 0 24px 24px;
+}
+
+@media (forced-colors: active) {
+	/* stylelint-disable-next-line rule-empty-line-before -- Prettier removes the empty line. */
+	details[data-ran-collapsible-card] > summary::after {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}

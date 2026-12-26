@@ -6,7 +6,8 @@
 		"lint:js": "eslint .",
 		"format:check": "prettier --check .",
 		"build:ui": "wp-ui-static --prefix ran-turnstile-ui --only box-sizing,card --out assets/ran-turnstile-ui.css",
-		"check": "pnpm lint:js && pnpm lint:css && pnpm format:check && pnpm run build:ui --check && node --test scripts/release-boundary.test.mjs scripts/plugin-check-exceptions.test.mjs",
+		"build:card": "node scripts/build-collapsible-card.mjs",
+		"check": "pnpm lint:js && pnpm lint:css && pnpm format:check && pnpm run build:ui --check && pnpm run build:card --check && node --test scripts/release-boundary.test.mjs scripts/plugin-check-exceptions.test.mjs",
 		"lint:css": "stylelint \"assets/**/*.css\""
 	},
 	"devDependencies": {
@@ -17,6 +18,7 @@
 		"@wordpress/prettier-config": "4.51.0",
 		"@wordpress/stylelint-config": "26.1.0",
 		"@wordpress/ui": "0.26.0",
+		"esbuild": "0.25.12",
 		"eslint": "9.39.5",
 		"prettier": "3.10.3",
 		"react": "18.3.1",

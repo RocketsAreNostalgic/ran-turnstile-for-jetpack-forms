@@ -54,7 +54,7 @@ These are used instead of any keys saved in the settings.
 
 ### Test on a development site
 
-On the **Settings** tab, open **Localhost test keys** and choose **Set up local dev**. This saves Cloudflare's test keys, which let everything through, and turns on protection.
+On the **Settings** tab, open **Local testing keys** and choose **Set up local dev**. This saves Cloudflare's test keys, which let everything through, and turns on protection.
 
 The plugin won't use those keys on a live site. WordPress treats every site as live unless `WP_ENVIRONMENT_TYPE` says otherwise, so set it to `local`, `development` or `staging` first. If you don't, your forms will refuse every message.
 
