@@ -123,100 +123,96 @@ msgstr ""
 msgid "Enter the Cloudflare secret key. After it is saved, this field will show dots instead of the key."
 msgstr ""
 
-#: includes/Admin.php:281
-msgid "Turnstile widget"
-msgstr ""
-
-#: includes/Admin.php:282
+#: includes/Admin.php:277
 msgid "Always show the Turnstile widget"
 msgstr ""
 
-#: includes/Admin.php:283
+#: includes/Admin.php:278
 msgid "Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible."
 msgstr ""
 
-#: includes/Admin.php:287
+#: includes/Admin.php:281
 msgid "Save settings"
 msgstr ""
 
-#: includes/Admin.php:295
+#: includes/Admin.php:290
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/Admin.php:296
+#: includes/Admin.php:291
 msgid "Runs safe diagnostics without sending mail, submitting a form, or creating feedback posts. Cloudflare validation occurs only when you press the button."
 msgstr ""
 
-#: includes/Admin.php:302
-#: includes/Admin.php:306
+#: includes/Admin.php:297
+#: includes/Admin.php:301
 msgid "Run health check"
 msgstr ""
 
 #. translators: %s: current year.
-#: includes/Admin.php:318
+#: includes/Admin.php:313
 #, php-format
 msgid "Copyright © %s"
 msgstr ""
 
-#: includes/Admin.php:338
+#: includes/Admin.php:333
 msgid "Sorry, you are not allowed to run this health check."
 msgstr ""
 
-#: includes/Admin.php:361
+#: includes/Admin.php:356
 msgid "Local testing keys"
 msgstr ""
 
-#: includes/Admin.php:363
+#: includes/Admin.php:358
 msgid "For local development, use Cloudflare’s test keys. The setup button saves the always-pass pair and enables Turnstile."
 msgstr ""
 
-#: includes/Admin.php:364
+#: includes/Admin.php:359
 msgid "Set up local dev"
 msgstr ""
 
-#: includes/Admin.php:366
+#: includes/Admin.php:361
 msgid "Always-pass site key"
 msgstr ""
 
-#: includes/Admin.php:370
+#: includes/Admin.php:365
 msgid "Always-pass secret key"
 msgstr ""
 
-#: includes/Admin.php:373
+#: includes/Admin.php:368
 msgid "Always-pass test keys are blocked when WordPress reports a production environment."
 msgstr ""
 
-#: includes/Admin.php:375
+#: includes/Admin.php:370
 msgid "Always-fail site key"
 msgstr ""
 
-#: includes/Admin.php:379
+#: includes/Admin.php:374
 msgid "Always-fail secret key"
 msgstr ""
 
-#: includes/Admin.php:382
+#: includes/Admin.php:377
 msgid "Use the always-fail pair only when testing validation errors, failed health checks, and visitor retry messaging."
 msgstr ""
 
 #. translators: %s: health-check status.
-#: includes/Admin.php:411
+#: includes/Admin.php:406
 #, php-format
 msgid "Latest result: %s"
 msgstr ""
 
-#: includes/Admin.php:413
+#: includes/Admin.php:408
 msgid "Check"
 msgstr ""
 
-#: includes/Admin.php:413
+#: includes/Admin.php:408
 msgid "Status"
 msgstr ""
 
-#: includes/Admin.php:413
+#: includes/Admin.php:408
 msgid "Detail"
 msgstr ""
 
-#: includes/Admin.php:418
+#: includes/Admin.php:413
 msgid "FAIL"
 msgstr ""
 

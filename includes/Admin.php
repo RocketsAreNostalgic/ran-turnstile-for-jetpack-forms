@@ -274,17 +274,12 @@ final class Admin {
 								<?php endif; ?>
 							</p>
 						</div>
-					</div>
-				</section>
-				<section class="ran-turnstile-ui-card ran-turnstile-ui-box-sizing" aria-labelledby="ran-turnstile-widget-title">
-					<div class="ran-turnstile-ui-card__content">
-						<h2 id="ran-turnstile-widget-title"><?php esc_html_e( 'Turnstile widget', 'ran-turnstile-for-jetpack-forms' ); ?></h2>
 						<p><label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_always_visible]" value="1" aria-describedby="ran-turnstile-widget-description" <?php checked( ! empty( $settings['turnstile_always_visible'] ) ); ?> /> <?php esc_html_e( 'Always show the Turnstile widget', 'ran-turnstile-for-jetpack-forms' ); ?></label></p>
 						<p id="ran-turnstile-widget-description" class="description"><?php esc_html_e( 'Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
 					</div>
+					<?php // Save comes before the test keys, because Enter in a field uses the form's first submit button. ?>
+					<div class="ran-turnstile-card-footer"><?php submit_button( __( 'Save settings', 'ran-turnstile-for-jetpack-forms' ), 'primary', 'submit', false ); ?></div>
 				</section>
-				<?php // Save comes before the test keys, because Enter in a field uses the form's first submit button. ?>
-				<?php submit_button( __( 'Save settings', 'ran-turnstile-for-jetpack-forms' ) ); ?>
 				<section id="ran-turnstile-local-testing" aria-labelledby="ran-turnstile-local-testing-title">
 					<?php self::render_local_testing_details(); ?>
 				</section>

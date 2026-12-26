@@ -193,7 +193,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertNotFalse( $wrap_position );
 		$this->assertLessThan( $wrap_position, $shell_position );
 		$this->assertSame( 1, substr_count( $html, 'ran-section-navigation__indicator' ) );
-		$this->assertSame( 4, substr_count( $html, '<section ' ) );
+		$this->assertSame( 3, substr_count( $html, '<section ' ) );
 		$this->assertMatchesRegularExpression( '#<form id="ran-turnstile-settings"(?:(?!</form>)[\s\S])+id="ran-turnstile-local-testing"(?:(?!</form>)[\s\S])+\[turnstile_setup_local_dev\]#', $html );
 		$this->assertStringContainsString( 'only when Cloudflare requires visitor interaction (recommended)', $html );
 		$this->assertMatchesRegularExpression( '/id="ran-turnstile-for-jetpack-forms-health-check-form"[\s\S]+class="cf-turnstile"[^>]+data-appearance="always"/', $html );
@@ -283,6 +283,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$_GET['tab'] = 'settings';
 		Admin::enqueue_scripts( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
+		$this->assertContains( 'wp-element', wp_scripts()->registered[ Admin::CARD_HANDLE ]->deps );
 		$this->assertTrue( wp_style_is( Admin::CARD_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
 

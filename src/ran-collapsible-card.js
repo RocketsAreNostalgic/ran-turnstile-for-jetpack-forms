@@ -9,6 +9,9 @@
  * carry on working. If anything goes wrong first, the `<details>` stays as it was.
  * An `<iframe>` in the content reloads when it moves.
  *
+ * The card keeps the `id` and `class` of the `<details>`, but not its other attributes
+ * or listeners. To open a card later, click its header.
+ *
  * Load the built file in the footer, after `wp-element`.
  */
 import { Card, CollapsibleCard } from '@wordpress/ui';
@@ -84,6 +87,13 @@ function mountCard(details) {
 	descriptionSlot.current?.append(...description);
 	contentSlot.current.append(...content);
 	details.replaceWith(host);
+
+	// The browser can't focus or explain an invalid field in a closed card, so open it.
+	host.addEventListener(
+		'invalid',
+		() => host.querySelector('[aria-expanded="false"]')?.click(),
+		true
+	);
 
 	// Moving an element takes the focus off it.
 	if (focused) {
