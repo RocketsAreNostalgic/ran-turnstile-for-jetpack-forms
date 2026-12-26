@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 84" width="1200" height="84" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ts-motif-fade" x1="920" x2="980" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="ts-motif-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="84">
+      <rect width="1200" height="84" fill="url(#ts-motif-fade)"/>
+    </mask>
+    <symbol id="ts-mark" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M8.06 2.5H15.94L21.5 8.06V15.94L15.94 21.5H8.06L2.5 15.94V8.06ZM7.75 6.2H11.15V10.3H18.15V13.7H11.15V17.8H7.75Z"/>
+    </symbol>
+  </defs>
+  <g fill="#0b2126" mask="url(#ts-motif-mask)">
+    <rect x="940" y="21" width="100" height="2"/>
+    <rect x="1040" y="15" width="3" height="14"/>
+    <rect x="940" y="40.8" width="124" height="2.4"/>
+    <svg x="1062" y="18" width="48" height="48" viewBox="0 0 24 24"><use href="#ts-mark"/></svg>
+    <path d="M1108 40.8H1168V36.5L1184 42L1168 47.5V43.2H1108Z"/>
+    <rect x="940" y="61" width="100" height="2"/>
+    <rect x="1040" y="55" width="3" height="14"/>
+  </g>
+</svg>
