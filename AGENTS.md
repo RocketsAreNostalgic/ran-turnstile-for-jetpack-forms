@@ -62,7 +62,13 @@ sh scripts/build-release.sh
 
 Do not commit `vendor/`, `node_modules/`, PHPUnit caches, `.dex`, editor files,
 or other generated runtime state. Keep the tracked POT current when translatable
-source changes. `scripts/build-release.sh` builds from `release-contents.txt`,
+source changes.
+
+The card styles in `assets/ran-turnstile-ui.css`, and the `.json` file beside it,
+come from `@wordpress/ui`. Don't edit them. Run `pnpm run build:ui` and commit
+both files. The ZIP leaves out the `.json` file.
+
+`scripts/build-release.sh` builds from `release-contents.txt`,
 validates the archive, refuses to overwrite an existing archive, and writes to
 `dist/` unless an output directory is supplied.
 
@@ -79,6 +85,7 @@ This repository uses the RAN `wordpress-plugin` quality profile.
   browser and Node globals, and the BEM element class-name exception used by
   its admin CSS. Generated `assets/ran-admin-shell.css` is excluded from frontend
   lint/format checks and remains protected by the immutable Composer parity gate.
+  Generated `assets/ran-turnstile-ui.*` is excluded too, and `pnpm check` covers it.
   ESLint and Prettier cover the whole repository apart from the paths in
   `eslint.config.mjs` and `.prettierignore`; Stylelint covers CSS under `assets/`.
 - `composer check` is the deterministic standards, PHP syntax, syntax-regression and static-analysis contract consumed

@@ -1,7 +1,7 @@
 export default {
 	extends: ['@rocketsarenostalgic/quality-config/stylelint/wordpress'],
-	// Generated from the immutable Admin Shell dependency; checked by Composer parity.
-	ignoreFiles: ['assets/ran-admin-shell.css'],
+	// Both are generated. `composer check` checks the first, and `pnpm check` the second.
+	ignoreFiles: ['assets/ran-admin-shell.css', 'assets/ran-turnstile-ui.css'],
 	rules: {
 		// The shipped class names use BEM elements (block__element), which the
 		// WordPress pattern rejects. Renaming them would change the admin markup.

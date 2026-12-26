@@ -11,8 +11,6 @@ const accepted = {
 	'includes/Admin.php': [
 		'https://challenges.cloudflare.com/turnstile/v0/api.js',
 		'https://developers.cloudflare.com/turnstile/',
-		'https://developers.cloudflare.com/turnstile/get-started/server-side-validation/',
-		'https://developers.cloudflare.com/turnstile/troubleshooting/testing/',
 	],
 	'includes/Turnstile.php': [
 		'https://challenges.cloudflare.com/turnstile/v0/siteverify',

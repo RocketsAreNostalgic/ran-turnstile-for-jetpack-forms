@@ -1,0 +1,35 @@
+{
+	"source": {
+		"package": "@wordpress/ui",
+		"version": "0.26.0"
+	},
+	"prefix": "ran-turnstile-ui",
+	"components": {
+		"box-sizing": {
+			"block": "ran-turnstile-ui-box-sizing",
+			"elements": [
+				"box-sizing"
+			],
+			"states": [],
+			"modifiers": [],
+			"properties": [],
+			"sourceSha256": "aba7dee71f71a1dd84361586a80e1cf73a8015c2d8243935e92b9e5e51bf824a"
+		},
+		"card": {
+			"block": "ran-turnstile-ui-card",
+			"elements": [
+				"content",
+				"fullbleed",
+				"header"
+			],
+			"states": [],
+			"modifiers": [],
+			"properties": [
+				"--wp-ui-card-header-content-gap",
+				"--wp-ui-card-header-content-margin",
+				"--wp-ui-card-padding"
+			],
+			"sourceSha256": "bd749dbeab3afea2ccfd19ab22b35e68ed1f75f3ff05150edf80c07afa01ed03"
+		}
+	}
+}

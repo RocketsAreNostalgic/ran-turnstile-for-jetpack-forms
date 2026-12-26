@@ -101,6 +101,9 @@ while IFS= read -r release_path || [ -n "$release_path" ]; do
 	esac
 done < release-contents.txt
 
+# Only the build:ui check reads this file.
+rm "$stage/$slug/assets/ran-turnstile-ui.json"
+
 if find "$stage/$slug" \( -type l -o -name '.*' \) -print -quit | grep -q .; then
 	echo 'Release archive staging area contains an unsafe path.' >&2
 	exit 1
@@ -123,6 +126,11 @@ do
 		exit 1
 	fi
 done
+
+if ! grep -Fxq "$slug/assets/ran-turnstile-ui.css" "$expected"; then
+	echo 'Release archive is missing the card styles.' >&2
+	exit 1
+fi
 
 # Fixed timestamps, modes, and lexicographic input ordering make a reviewed
 # release candidate byte-for-byte reproducible from identical source files.

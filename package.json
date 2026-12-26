@@ -5,15 +5,18 @@
 	"scripts": {
 		"lint:js": "eslint .",
 		"format:check": "prettier --check .",
-		"check": "pnpm lint:js && pnpm lint:css && pnpm format:check && node --test scripts/release-boundary.test.mjs scripts/plugin-check-exceptions.test.mjs",
+		"build:ui": "wp-ui-static --prefix ran-turnstile-ui --only box-sizing,card --out assets/ran-turnstile-ui.css",
+		"check": "pnpm lint:js && pnpm lint:css && pnpm format:check && pnpm run build:ui --check && node --test scripts/release-boundary.test.mjs scripts/plugin-check-exceptions.test.mjs",
 		"lint:css": "stylelint \"assets/**/*.css\""
 	},
 	"devDependencies": {
 		"@babel/core": "7.29.21",
 		"@rocketsarenostalgic/quality-config": "github:RocketsAreNostalgic/ran-quality-config#de9021daed112dff40c40756061345eaddf0dec6",
+		"@rocketsarenostalgic/wp-ui-static": "github:RocketsAreNostalgic/ran-wp-ui-static#bd3e832afedb3d1c03906f1a81eb1e8c691ee4fb",
 		"@wordpress/eslint-plugin": "25.7.0",
 		"@wordpress/prettier-config": "4.51.0",
 		"@wordpress/stylelint-config": "26.1.0",
+		"@wordpress/ui": "0.26.0",
 		"eslint": "9.39.5",
 		"prettier": "3.10.3",
 		"react": "18.3.1",
