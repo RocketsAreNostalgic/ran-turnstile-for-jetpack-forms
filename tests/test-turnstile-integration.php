@@ -32,6 +32,10 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		wp_deregister_script( Turnstile::SCRIPT_HANDLE );
 		wp_dequeue_script( Admin::HEALTH_SCRIPT_HANDLE );
 		wp_deregister_script( Admin::HEALTH_SCRIPT_HANDLE );
+		wp_dequeue_script( Admin::CARD_HANDLE );
+		wp_deregister_script( Admin::CARD_HANDLE );
+		wp_dequeue_style( Admin::CARD_HANDLE );
+		wp_deregister_style( Admin::CARD_HANDLE );
 		wp_dequeue_style( Admin::SHELL_STYLE_HANDLE );
 		wp_deregister_style( Admin::SHELL_STYLE_HANDLE );
 		wp_dequeue_style( Admin::ADMIN_STYLE_HANDLE );
@@ -55,6 +59,10 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		wp_deregister_script( Turnstile::SCRIPT_HANDLE );
 		wp_dequeue_script( Admin::HEALTH_SCRIPT_HANDLE );
 		wp_deregister_script( Admin::HEALTH_SCRIPT_HANDLE );
+		wp_dequeue_script( Admin::CARD_HANDLE );
+		wp_deregister_script( Admin::CARD_HANDLE );
+		wp_dequeue_style( Admin::CARD_HANDLE );
+		wp_deregister_style( Admin::CARD_HANDLE );
 		wp_dequeue_style( Admin::SHELL_STYLE_HANDLE );
 		wp_deregister_style( Admin::SHELL_STYLE_HANDLE );
 		wp_dequeue_style( Admin::ADMIN_STYLE_HANDLE );
@@ -185,7 +193,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertNotFalse( $wrap_position );
 		$this->assertLessThan( $wrap_position, $shell_position );
 		$this->assertSame( 1, substr_count( $html, 'ran-section-navigation__indicator' ) );
-		$this->assertSame( 4, substr_count( $html, '<section ' ) );
+		$this->assertSame( 3, substr_count( $html, '<section ' ) );
 		$this->assertMatchesRegularExpression( '#<form id="ran-turnstile-settings"(?:(?!</form>)[\s\S])+id="ran-turnstile-local-testing"(?:(?!</form>)[\s\S])+\[turnstile_setup_local_dev\]#', $html );
 		$this->assertStringContainsString( 'only when Cloudflare requires visitor interaction (recommended)', $html );
 		$this->assertMatchesRegularExpression( '/id="ran-turnstile-for-jetpack-forms-health-check-form"[\s\S]+class="cf-turnstile"[^>]+data-appearance="always"/', $html );
@@ -205,6 +213,18 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertCount( 2, $buttons[0] );
 		$this->assertStringContainsString( 'name="submit"', $buttons[0][0] );
 		$this->assertStringContainsString( '[turnstile_setup_local_dev]', $buttons[0][1] );
+	}
+
+	/** Without the card's script, the test keys are in a closed details element with the same heading. */
+	public function test_testing_keys_work_without_the_card_script(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['tab'] = 'settings';
+
+		ob_start();
+		Admin::render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertMatchesRegularExpression( '#<section id="ran-turnstile-local-testing" aria-labelledby="ran-turnstile-local-testing-title">\s*<details data-ran-collapsible-card>\s*<summary><h2 id="ran-turnstile-local-testing-title">Local testing keys</h2></summary>#', $html );
 	}
 
 	/** A saved secret is represented by a non-secret placeholder and concise saved-state guidance. */
@@ -251,15 +271,23 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertFalse( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
 
 		Admin::enqueue_scripts( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
+
+		$_GET['tab'] = 'settings';
+		Admin::enqueue_scripts( 'settings_page_' . Admin::PAGE_SLUG );
+		$this->assertTrue( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
+		$this->assertContains( 'wp-element', wp_scripts()->registered[ Admin::CARD_HANDLE ]->deps );
+		$this->assertTrue( wp_style_is( Admin::CARD_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
 
 		$this->configure_enabled_plugin();
-		$_GET['tab'] = 'settings';
 		Admin::enqueue_scripts( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
 

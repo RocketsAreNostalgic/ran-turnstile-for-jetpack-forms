@@ -132,6 +132,13 @@ if ! grep -Fxq "$slug/assets/ran-turnstile-ui.css" "$expected"; then
 	exit 1
 fi
 
+for card_file in css js licenses.txt; do
+	if ! grep -Fxq "$slug/assets/ran-collapsible-card.$card_file" "$expected"; then
+		echo "Release archive is missing the collapsible card: ran-collapsible-card.$card_file" >&2
+		exit 1
+	fi
+done
+
 # Fixed timestamps, modes, and lexicographic input ordering make a reviewed
 # release candidate byte-for-byte reproducible from identical source files.
 find "$stage/$slug" -type f -exec touch -t "$archive_mtime" {} +

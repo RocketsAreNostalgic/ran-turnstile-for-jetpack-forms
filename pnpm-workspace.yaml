@@ -3,4 +3,5 @@ packages:
 
 allowBuilds:
     core-js: false
+    esbuild: false
     unrs-resolver: true

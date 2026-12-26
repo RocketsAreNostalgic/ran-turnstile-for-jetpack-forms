@@ -28,7 +28,8 @@ sh scripts/build-release.sh
 ```
 
 - `composer check` covers the shared page header, coding standards, PHP syntax, and PHPStan at level 5. It also tests the checks themselves, such as that every PHP file is included.
-- `pnpm check` covers JavaScript, styles, formatting and the release workflows, and that the card styles are up to date. It also fails if one of the Cloudflare addresses accepted for Plugin Check changes.
+- `pnpm check` covers JavaScript, styles, formatting and the release workflows, and that the card styles and the built collapsible card are up to date. It also fails if one of the Cloudflare addresses accepted for Plugin Check changes.
+- Nothing tests the collapsible card's script automatically. After changing or rebuilding it, open **Local testing keys** in a browser, and check that the keys are there and **Set up local dev** still works.
 - `node scripts/make-pot.mjs` updates the translation template. CI fails if it's out of date, and it records line numbers, so run it after any PHP change and commit the result.
 - `sh scripts/build-release.sh` builds the plugin ZIP in `dist/` and checks its contents and version. It won't replace a ZIP that's already there.
 
