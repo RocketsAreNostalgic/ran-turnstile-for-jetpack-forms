@@ -243,7 +243,7 @@ final class Admin {
 					<div class="ran-turnstile-ui-card__content">
 						<h2 id="ran-turnstile-keys-title"><?php esc_html_e( 'Cloudflare Turnstile', 'ran-turnstile-for-jetpack-forms' ); ?></h2>
 						<p><label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_enabled]" value="1" aria-describedby="ran-turnstile-enabled-description" <?php checked( ! empty( $settings['turnstile_enabled'] ) ); ?> /> <?php esc_html_e( 'Enable Turnstile protection for all Jetpack forms', 'ran-turnstile-for-jetpack-forms' ); ?></label></p>
-						<p id="ran-turnstile-enabled-description" class="description"><?php esc_html_e( 'Jetpack Akismet can remain enabled. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
+						<p id="ran-turnstile-enabled-description" class="description"><?php esc_html_e( 'If you use Akismet, keep it on. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
 						<div class="ran-turnstile-field">
 							<label for="ran-turnstile-site-key"><?php esc_html_e( 'Site key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
 							<input id="ran-turnstile-site-key" class="regular-text code" type="text" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_site_key]" value="<?php echo esc_attr( $settings['turnstile_site_key'] ); ?>" autocomplete="off" />
@@ -272,13 +272,14 @@ final class Admin {
 						<p id="ran-turnstile-widget-description" class="description"><?php esc_html_e( 'Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
 					</div>
 				</section>
+				<?php // Save comes before the test keys, because Enter in a field uses the form's first submit button. ?>
+				<?php submit_button( __( 'Save settings', 'ran-turnstile-for-jetpack-forms' ) ); ?>
 				<section id="ran-turnstile-local-testing" class="ran-turnstile-ui-card ran-turnstile-ui-box-sizing" aria-labelledby="ran-turnstile-local-testing-title">
 					<div class="ran-turnstile-ui-card__content">
 						<h2 id="ran-turnstile-local-testing-title"><?php esc_html_e( 'Local testing', 'ran-turnstile-for-jetpack-forms' ); ?></h2>
 						<?php self::render_local_testing_details(); ?>
 					</div>
 				</section>
-				<?php submit_button( __( 'Save settings', 'ran-turnstile-for-jetpack-forms' ) ); ?>
 			</form>
 
 			<section id="ran-turnstile-troubleshooting" class="ran-turnstile-ui-card ran-turnstile-ui-box-sizing" aria-labelledby="ran-turnstile-troubleshooting-title">

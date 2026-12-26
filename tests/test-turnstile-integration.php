@@ -191,6 +191,22 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/id="ran-turnstile-for-jetpack-forms-health-check-form"[\s\S]+class="cf-turnstile"[^>]+data-appearance="always"/', $html );
 	}
 
+	/** Pressing Enter in a field uses the form's first submit button, so that has to be Save. */
+	public function test_enter_saves_settings_instead_of_test_keys(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['tab'] = 'settings';
+
+		ob_start();
+		Admin::render_page();
+		$html = (string) ob_get_clean();
+
+		$this->assertSame( 1, preg_match( '#<form id="ran-turnstile-settings"[\s\S]+?</form>#', $html, $form ) );
+		preg_match_all( '#<(?:button|input)\b[^>]*type="submit"[^>]*>#', $form[0], $buttons );
+		$this->assertCount( 2, $buttons[0] );
+		$this->assertStringContainsString( 'name="submit"', $buttons[0][0] );
+		$this->assertStringContainsString( '[turnstile_setup_local_dev]', $buttons[0][1] );
+	}
+
 	/** A saved secret is represented by a non-secret placeholder and concise saved-state guidance. */
 	public function test_admin_secret_field_uses_safe_saved_indicator(): void {
 		update_option( Settings::OPTION_NAME, array( 'turnstile_secret_key' => 'stored-secret-must-not-render' ) );
