@@ -65,17 +65,26 @@
 
 .ran-turnstile-settings section > div > :first-child,
 .ran-turnstile-testing-keys > :first-child,
+.ran-turnstile-group > :first-child,
 .ran-turnstile-settings h3 {
 	margin-block-start: 0;
 }
 
 .ran-turnstile-settings section > div > :last-child,
-.ran-turnstile-testing-keys > :last-child {
+.ran-turnstile-testing-keys > :last-child,
+.ran-turnstile-group > :last-child {
 	margin-block-end: 0;
 }
 
 .ran-turnstile-settings section p {
 	max-width: 44rem;
+}
+
+/* A line between the groups of settings in a card. */
+.ran-turnstile-group + .ran-turnstile-group {
+	border-block-start: 1px solid #dbdbdb;
+	margin-block-start: 20px;
+	padding-block-start: 20px;
 }
 
 /* The buttons that finish a card, in a band across the bottom of it. */

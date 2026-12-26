@@ -253,29 +253,35 @@ final class Admin {
 				<section class="ran-turnstile-ui-card ran-turnstile-ui-box-sizing" aria-labelledby="ran-turnstile-keys-title">
 					<div class="ran-turnstile-ui-card__content">
 						<h2 id="ran-turnstile-keys-title"><?php esc_html_e( 'Cloudflare Turnstile', 'ran-turnstile-for-jetpack-forms' ); ?></h2>
-						<p><label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_enabled]" value="1" aria-describedby="ran-turnstile-enabled-description" <?php checked( ! empty( $settings['turnstile_enabled'] ) ); ?> /> <?php esc_html_e( 'Enable Turnstile protection for all Jetpack forms', 'ran-turnstile-for-jetpack-forms' ); ?></label></p>
-						<p id="ran-turnstile-enabled-description" class="description"><?php esc_html_e( 'If you use Akismet, keep it on. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
-						<div class="ran-turnstile-field">
-							<label for="ran-turnstile-site-key"><?php esc_html_e( 'Site key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
-							<input id="ran-turnstile-site-key" class="regular-text code" type="text" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_site_key]" value="<?php echo esc_attr( $settings['turnstile_site_key'] ); ?>" autocomplete="off" />
-						</div>
-						<div class="ran-turnstile-field">
-							<label for="ran-turnstile-secret-key"><?php esc_html_e( 'Secret key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
-							<input id="ran-turnstile-secret-key" class="regular-text code" type="password" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_secret_key]" value=""
-							<?php if ( $has_saved_secret ) : ?>
-								placeholder="••••••••••••"
-							<?php endif; ?>
-							autocomplete="new-password" aria-describedby="ran-turnstile-secret-key-description" />
-							<p id="ran-turnstile-secret-key-description" class="description">
+						<div class="ran-turnstile-group">
+							<div class="ran-turnstile-field">
+								<label for="ran-turnstile-site-key"><?php esc_html_e( 'Site key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
+								<input id="ran-turnstile-site-key" class="regular-text code" type="text" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_site_key]" value="<?php echo esc_attr( $settings['turnstile_site_key'] ); ?>" autocomplete="off" />
+							</div>
+							<div class="ran-turnstile-field">
+								<label for="ran-turnstile-secret-key"><?php esc_html_e( 'Secret key', 'ran-turnstile-for-jetpack-forms' ); ?></label>
+								<input id="ran-turnstile-secret-key" class="regular-text code" type="password" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_secret_key]" value=""
 								<?php if ( $has_saved_secret ) : ?>
-									<?php esc_html_e( 'Cloudflare secret saved.', 'ran-turnstile-for-jetpack-forms' ); ?>
-								<?php else : ?>
-									<?php esc_html_e( 'Enter the Cloudflare secret key. After it is saved, this field will show dots instead of the key.', 'ran-turnstile-for-jetpack-forms' ); ?>
+									placeholder="••••••••••••"
 								<?php endif; ?>
-							</p>
+								autocomplete="new-password" aria-describedby="ran-turnstile-secret-key-description" />
+								<p id="ran-turnstile-secret-key-description" class="description">
+									<?php if ( $has_saved_secret ) : ?>
+										<?php esc_html_e( 'Cloudflare secret saved.', 'ran-turnstile-for-jetpack-forms' ); ?>
+									<?php else : ?>
+										<?php esc_html_e( 'Enter the Cloudflare secret key. After it is saved, this field will show dots instead of the key.', 'ran-turnstile-for-jetpack-forms' ); ?>
+									<?php endif; ?>
+								</p>
+							</div>
 						</div>
-						<p><label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_always_visible]" value="1" aria-describedby="ran-turnstile-widget-description" <?php checked( ! empty( $settings['turnstile_always_visible'] ) ); ?> /> <?php esc_html_e( 'Always show the Turnstile widget', 'ran-turnstile-for-jetpack-forms' ); ?></label></p>
-						<p id="ran-turnstile-widget-description" class="description"><?php esc_html_e( 'Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
+						<div class="ran-turnstile-group">
+							<p><label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_enabled]" value="1" aria-describedby="ran-turnstile-enabled-description" <?php checked( ! empty( $settings['turnstile_enabled'] ) ); ?> /> <?php esc_html_e( 'Enable Turnstile protection for all Jetpack forms', 'ran-turnstile-for-jetpack-forms' ); ?></label></p>
+							<p id="ran-turnstile-enabled-description" class="description"><?php esc_html_e( 'If you use Akismet, keep it on. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
+						</div>
+						<div class="ran-turnstile-group">
+							<p><label><input type="checkbox" name="<?php echo esc_attr( Settings::OPTION_NAME ); ?>[turnstile_always_visible]" value="1" aria-describedby="ran-turnstile-widget-description" <?php checked( ! empty( $settings['turnstile_always_visible'] ) ); ?> /> <?php esc_html_e( 'Always show the Turnstile widget', 'ran-turnstile-for-jetpack-forms' ); ?></label></p>
+							<p id="ran-turnstile-widget-description" class="description"><?php esc_html_e( 'Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
+						</div>
 					</div>
 					<?php // Save comes before the test keys, because Enter in a field uses the form's first submit button. ?>
 					<div class="ran-turnstile-card-footer"><?php submit_button( __( 'Save settings', 'ran-turnstile-for-jetpack-forms' ), 'primary', 'submit', false ); ?></div>

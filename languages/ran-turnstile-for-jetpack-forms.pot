@@ -99,120 +99,120 @@ msgstr ""
 msgid "Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Admin.php:256
-msgid "Enable Turnstile protection for all Jetpack forms"
-msgstr ""
-
-#: includes/Admin.php:257
-msgid "If you use Akismet, keep it on. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin."
-msgstr ""
-
-#: includes/Admin.php:259
+#: includes/Admin.php:258
 msgid "Site key"
 msgstr ""
 
-#: includes/Admin.php:263
+#: includes/Admin.php:262
 msgid "Secret key"
 msgstr ""
 
-#: includes/Admin.php:271
+#: includes/Admin.php:270
 msgid "Cloudflare secret saved."
 msgstr ""
 
-#: includes/Admin.php:273
+#: includes/Admin.php:272
 msgid "Enter the Cloudflare secret key. After it is saved, this field will show dots instead of the key."
 msgstr ""
 
-#: includes/Admin.php:277
+#: includes/Admin.php:278
+msgid "Enable Turnstile protection for all Jetpack forms"
+msgstr ""
+
+#: includes/Admin.php:279
+msgid "If you use Akismet, keep it on. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin."
+msgstr ""
+
+#: includes/Admin.php:282
 msgid "Always show the Turnstile widget"
 msgstr ""
 
-#: includes/Admin.php:278
+#: includes/Admin.php:283
 msgid "Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible."
 msgstr ""
 
-#: includes/Admin.php:281
+#: includes/Admin.php:287
 msgid "Save settings"
 msgstr ""
 
-#: includes/Admin.php:290
+#: includes/Admin.php:296
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/Admin.php:291
+#: includes/Admin.php:297
 msgid "Runs safe diagnostics without sending mail, submitting a form, or creating feedback posts. Cloudflare validation occurs only when you press the button."
 msgstr ""
 
-#: includes/Admin.php:297
-#: includes/Admin.php:301
+#: includes/Admin.php:303
+#: includes/Admin.php:307
 msgid "Run health check"
 msgstr ""
 
 #. translators: %s: current year.
-#: includes/Admin.php:313
+#: includes/Admin.php:319
 #, php-format
 msgid "Copyright © %s"
 msgstr ""
 
-#: includes/Admin.php:333
+#: includes/Admin.php:339
 msgid "Sorry, you are not allowed to run this health check."
 msgstr ""
 
-#: includes/Admin.php:356
+#: includes/Admin.php:362
 msgid "Local testing keys"
 msgstr ""
 
-#: includes/Admin.php:358
+#: includes/Admin.php:364
 msgid "For local development, use Cloudflare’s test keys. The setup button saves the always-pass pair and enables Turnstile."
 msgstr ""
 
-#: includes/Admin.php:359
+#: includes/Admin.php:365
 msgid "Set up local dev"
 msgstr ""
 
-#: includes/Admin.php:361
+#: includes/Admin.php:367
 msgid "Always-pass site key"
 msgstr ""
 
-#: includes/Admin.php:365
+#: includes/Admin.php:371
 msgid "Always-pass secret key"
 msgstr ""
 
-#: includes/Admin.php:368
+#: includes/Admin.php:374
 msgid "Always-pass test keys are blocked when WordPress reports a production environment."
 msgstr ""
 
-#: includes/Admin.php:370
+#: includes/Admin.php:376
 msgid "Always-fail site key"
 msgstr ""
 
-#: includes/Admin.php:374
+#: includes/Admin.php:380
 msgid "Always-fail secret key"
 msgstr ""
 
-#: includes/Admin.php:377
+#: includes/Admin.php:383
 msgid "Use the always-fail pair only when testing validation errors, failed health checks, and visitor retry messaging."
 msgstr ""
 
 #. translators: %s: health-check status.
-#: includes/Admin.php:406
+#: includes/Admin.php:412
 #, php-format
 msgid "Latest result: %s"
 msgstr ""
 
-#: includes/Admin.php:408
+#: includes/Admin.php:414
 msgid "Check"
 msgstr ""
 
-#: includes/Admin.php:408
+#: includes/Admin.php:414
 msgid "Status"
 msgstr ""
 
-#: includes/Admin.php:408
+#: includes/Admin.php:414
 msgid "Detail"
 msgstr ""
 
-#: includes/Admin.php:413
+#: includes/Admin.php:419
 msgid "FAIL"
 msgstr ""
 
