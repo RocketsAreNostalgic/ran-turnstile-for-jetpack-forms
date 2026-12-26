@@ -89,9 +89,15 @@ function mountCard(details) {
 	details.replaceWith(host);
 
 	// The browser can't focus or explain an invalid field in a closed card, so open it.
+	// This is the event for finding text in a closed card, which opens it without animation.
 	host.addEventListener(
 		'invalid',
-		() => host.querySelector('[aria-expanded="false"]')?.click(),
+		({ target }) =>
+			flushSync(() =>
+				target
+					.closest('[hidden="until-found"]')
+					?.dispatchEvent(new window.Event('beforematch'))
+			),
 		true
 	);
 
