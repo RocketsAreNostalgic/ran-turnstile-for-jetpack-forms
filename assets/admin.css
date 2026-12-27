@@ -27,11 +27,6 @@
 		background: #66abb2;
 		forced-color-adjust: none;
 	}
-
-	/* The other tabs have a transparent underline, which forced colors would show. */
-	.ran-admin-shell__navigation a:not([aria-current], :hover) {
-		border-color: Canvas;
-	}
 }
 
 /* More room than the shared header has by default. */
