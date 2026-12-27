@@ -50,7 +50,7 @@ $GLOBALS['ran_apps_menu']['pages'][ $ran_admin_shell_menu_page['slug'] ] = $ran_
  * It receives every plugin's page, by slug.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Every RAN plugin shares this one global.
-$GLOBALS['ran_apps_menu']['copies'][1] = static function ( array $pages ): void {
+$GLOBALS['ran_apps_menu']['copies'][2] = static function ( array $pages ): void {
 	// Plugins load in a different order on different sites.
 	ksort( $pages );
 
@@ -68,6 +68,7 @@ $GLOBALS['ran_apps_menu']['copies'][1] = static function ( array $pages ): void 
 
 	// A bookmark from before the page moved, such as options-general.php?page=…, would stop at an error.
 	if ( isset( $grouped[ $current ], $_SERVER['QUERY_STRING'] ) && 'admin.php' !== $GLOBALS['pagenow'] ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw() cleans the whole address.
 		wp_safe_redirect( esc_url_raw( admin_url( 'admin.php?' . wp_unslash( $_SERVER['QUERY_STRING'] ) ) ) );
 		exit;
 	}
