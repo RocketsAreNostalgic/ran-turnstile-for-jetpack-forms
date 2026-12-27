@@ -125,6 +125,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * With Jetpack 15.3 or older, choosing "Check for spam" no longer moves good messages to spam.
 * After you run the health check, the page now shows you the result.
 * The plugin has a new logo, and its settings page has a new header and colors.
+* In high contrast mode, the settings page now shows which tab you're on.
 * Tested with WordPress 7.2.
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/blob/main/CHANGELOG.md).
