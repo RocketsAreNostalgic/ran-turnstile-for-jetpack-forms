@@ -74,6 +74,10 @@ if [ "$sync_assets" = true ]; then
 	rsync -a --delete --exclude='README.md' --exclude='drafts/' --exclude='.svn' \
 		"$root/$assets_directory/" "$svn_checkout/assets/"
 	svn add --force "$svn_checkout/assets" --parents
+	# WordPress.org offers a picture as a download, instead of showing it, unless it has the right type.
+	find "$svn_checkout/assets" -name '*.png' -exec svn propset svn:mime-type image/png {} +
+	find "$svn_checkout/assets" -name '*.jpg' -exec svn propset svn:mime-type image/jpeg {} +
+	find "$svn_checkout/assets" -name '*.svg' -exec svn propset svn:mime-type image/svg+xml {} +
 fi
 
 if svn ls "$svn_url/tags/$version" --non-interactive --no-auth-cache --username "$WORDPRESS_ORG_USERNAME" --password "$WORDPRESS_ORG_PASSWORD" >/dev/null 2>&1; then
