@@ -1,3 +1,5 @@
+![RAN Turnstile for Jetpack Forms. Protects your Jetpack forms with Cloudflare Turnstile.](https://raw.githubusercontent.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/main/wordpress-org/assets/banner-1544x500.png)
+
 # RAN Turnstile for Jetpack Forms
 
 **Overview** · Rockets Are Nostalgic
