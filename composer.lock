@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "11a7956a5b429831cc8c74d325181565",
+    "content-hash": "fc722ebdebb8652ce8a3e5562b9d03ca",
     "packages": [],
     "packages-dev": [
         {
@@ -1342,16 +1342,16 @@
         },
         {
             "name": "ran/admin-shell",
-            "version": "v2.2.2",
+            "version": "v2.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/RocketsAreNostalgic/ran-admin-shell.git",
-                "reference": "0e56b06b66b7ad3b5eeafe54d4c9a91b7c9df6d4"
+                "reference": "cb64a52b40f04632fa183a8c8cdb2bdbac2dbffc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/RocketsAreNostalgic/ran-admin-shell/zipball/0e56b06b66b7ad3b5eeafe54d4c9a91b7c9df6d4",
-                "reference": "0e56b06b66b7ad3b5eeafe54d4c9a91b7c9df6d4",
+                "url": "https://api.github.com/repos/RocketsAreNostalgic/ran-admin-shell/zipball/cb64a52b40f04632fa183a8c8cdb2bdbac2dbffc",
+                "reference": "cb64a52b40f04632fa183a8c8cdb2bdbac2dbffc",
                 "shasum": ""
             },
             "require": {
@@ -1407,10 +1407,10 @@
             ],
             "description": "Build-time admin-shell resources for Rockets Are Nostalgic WordPress plugins.",
             "support": {
-                "source": "https://github.com/RocketsAreNostalgic/ran-admin-shell/tree/v2.2.2",
+                "source": "https://github.com/RocketsAreNostalgic/ran-admin-shell/tree/v2.3.0",
                 "issues": "https://github.com/RocketsAreNostalgic/ran-admin-shell/issues"
             },
-            "time": "2026-12-27T15:29:21+00:00"
+            "time": "2026-12-27T21:33:40+00:00"
         },
         {
             "name": "rocketsarenostalgic/coding-standards",

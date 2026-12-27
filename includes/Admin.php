@@ -50,18 +50,20 @@ final class Admin {
 	}
 
 	/**
-	 * Add the page to the Settings menu, for people who can manage options.
+	 * Add the page under Settings, or under RAN Apps for people with other RAN pages. They must be able to manage options.
 	 *
 	 * @return void
 	 */
 	public static function add_page(): void {
-		add_options_page(
-			__( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
-			__( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
-			'manage_options',
-			self::PAGE_SLUG,
-			array( __CLASS__, 'render_page' )
+		$ran_admin_shell_menu_page = array(
+			'slug'        => self::PAGE_SLUG,
+			'title'       => __( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
+			'short_title' => __( 'Turnstile', 'ran-turnstile-for-jetpack-forms' ),
+			'capability'  => 'manage_options',
+			'callback'    => array( __CLASS__, 'render_page' ),
+			'parent'      => 'options-general.php',
 		);
+		include RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR . 'includes/generated/ran-admin-shell-menu.php';
 	}
 
 	/**
@@ -94,7 +96,7 @@ final class Admin {
 			$links,
 			sprintf(
 				'<a href="%s">%s</a>',
-				esc_url( add_query_arg( 'tab', 'settings', admin_url( 'options-general.php?page=' . self::PAGE_SLUG ) ) ),
+				esc_url( add_query_arg( 'tab', 'settings', admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ) ),
 				esc_html__( 'Settings', 'ran-turnstile-for-jetpack-forms' )
 			)
 		);
@@ -121,7 +123,7 @@ final class Admin {
 	 * @return void
 	 */
 	public static function enqueue_scripts( $hook_suffix ): void {
-		if ( 'settings_page_' . self::PAGE_SLUG !== $hook_suffix ) {
+		if ( ! str_ends_with( (string) $hook_suffix, '_page_' . self::PAGE_SLUG ) ) {
 			return;
 		}
 
@@ -197,22 +199,12 @@ final class Admin {
 			return;
 		}
 
-		$settings          = Settings::get_all();
-		$has_saved_secret  = '' !== (string) $settings['turnstile_secret_key'];
-		$health            = self::get_health_result();
-		$page_url          = admin_url( 'options-general.php?page=' . self::PAGE_SLUG );
-		$active_tab        = self::get_active_tab();
-		$footer_headers    = get_file_data(
-			RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_FILE,
-			array(
-				'author'     => 'Author',
-				'author_uri' => 'Author URI',
-			),
-			'plugin'
-		);
-		$footer_author     = is_string( $footer_headers['author'] ?? null ) ? trim( $footer_headers['author'] ) : '';
-		$footer_author_url = is_string( $footer_headers['author_uri'] ?? null ) ? trim( $footer_headers['author_uri'] ) : '';
-		$ran_admin_shell   = array(
+		$settings         = Settings::get_all();
+		$has_saved_secret = '' !== (string) $settings['turnstile_secret_key'];
+		$health           = self::get_health_result();
+		$page_url         = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
+		$active_tab       = self::get_active_tab();
+		$ran_admin_shell  = array(
 			'name'               => __( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
 			'home_url'           => $page_url,
 			'strapline'          => __( 'Rockets Are Nostalgic', 'ran-turnstile-for-jetpack-forms' ),
@@ -312,20 +304,13 @@ final class Admin {
 				</div>
 			</section>
 			<?php endif; ?>
-			<hr>
-			<div class="ran-turnstile-footer">
-				<p>
-					<?php
-					/* translators: %s: current year. */
-					echo esc_html( sprintf( __( 'Copyright © %s', 'ran-turnstile-for-jetpack-forms' ), wp_date( 'Y' ) ) );
-					?>
-					<?php if ( '' !== $footer_author && '' !== $footer_author_url ) : ?>
-						<a href="<?php echo esc_url( $footer_author_url ); ?>"><?php echo esc_html( $footer_author ); ?></a>
-					<?php else : ?>
-						<?php echo esc_html( $footer_author ); ?>
-					<?php endif; ?>
-				</p>
-			</div>
+			<?php
+			$ran_admin_shell_footer = array(
+				'name'    => __( 'Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
+				'version' => RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION,
+			);
+			include RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_DIR . 'includes/generated/ran-admin-shell-footer.php';
+			?>
 		</div>
 		<?php
 	}
@@ -346,7 +331,7 @@ final class Admin {
 		$health['settings_hash'] = Settings::get_health_hash();
 
 		set_transient( self::HEALTH_TRANSIENT_PREFIX . get_current_user_id(), $health, 10 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( admin_url( 'options-general.php?page=' . self::PAGE_SLUG . '&tab=settings#ran-turnstile-troubleshooting' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_SLUG . '&tab=settings#ran-turnstile-troubleshooting' ) );
 		exit;
 	}
 

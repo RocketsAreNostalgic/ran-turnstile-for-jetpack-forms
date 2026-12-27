@@ -119,6 +119,8 @@ fi
 for shell_path in \
 	"$slug/assets/ran-admin-shell.css" \
 	"$slug/includes/generated/ran-admin-shell.php" \
+	"$slug/includes/generated/ran-admin-shell-footer.php" \
+	"$slug/includes/generated/ran-admin-shell-menu.php" \
 	"$slug/includes/generated/ran-admin-shell.provenance.json"
 do
 	if ! grep -Fxq "$shell_path" "$expected"; then

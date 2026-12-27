@@ -1,6 +1,8 @@
 {
 	"schema": 1,
 	"php": "includes/generated/ran-admin-shell.php",
+	"footer": "includes/generated/ran-admin-shell-footer.php",
+	"menu": "includes/generated/ran-admin-shell-menu.php",
 	"css": "assets/ran-admin-shell.css",
 	"provenance": "includes/generated/ran-admin-shell.provenance.json"
 }
