@@ -14,7 +14,7 @@
  * Requires PHP: 8.0
  * Requires Plugins: jetpack
  * License: GPL-2.0-or-later
- * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
  * @package RAN_Turnstile_For_Jetpack_Forms
  */

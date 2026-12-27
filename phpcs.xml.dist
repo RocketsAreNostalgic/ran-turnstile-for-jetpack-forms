@@ -30,6 +30,6 @@
 	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter"/>
 	<!-- The generated Admin Shell view keeps its own variable prefix; admin-shell:check proves its bytes. -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
-		<exclude-pattern>*/includes/generated/ran-admin-shell\.php</exclude-pattern>
+		<exclude-pattern>*/includes/generated/ran-admin-shell(-footer|-menu)?\.php</exclude-pattern>
 	</rule>
 </ruleset>

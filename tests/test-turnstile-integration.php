@@ -304,7 +304,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$links = Admin::plugin_action_links( array() );
 
 		$this->assertCount( 1, $links );
-		$this->assertStringContainsString( 'tab=settings', $links[0] );
+		$this->assertStringContainsString( 'admin.php?page=' . Admin::PAGE_SLUG . '&#038;tab=settings', $links[0] );
 		$this->assertStringContainsString( '>Settings</a>', $links[0] );
 	}
 
@@ -341,6 +341,21 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertFalse( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
 	}
 
+	/** The shared menu can move the page, so its styles load wherever it is. */
+	public function test_page_works_wherever_the_menu_puts_it(): void {
+		unset( $GLOBALS['ran_apps_menu'] );
+		Admin::add_page();
+		$page = $GLOBALS['ran_apps_menu']['pages'][ Admin::PAGE_SLUG ];
+		unset( $GLOBALS['ran_apps_menu'] );
+		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
+
+		foreach ( array( 'settings', 'ran-apps' ) as $parent ) {
+			wp_styles()->queue = array();
+			Admin::enqueue_scripts( $parent . '_page_' . Admin::PAGE_SLUG );
+			$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		}
+	}
+
 	/** Overview is the default landing tab and replaces native Help with product context and owned support links. */
 	public function test_overview_is_the_default_tab_and_omits_settings_controls(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -358,9 +373,9 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertNotFalse( $overview_position );
 		$this->assertNotFalse( $settings_position );
 		$this->assertLessThan( $settings_position, $overview_position );
-		$this->assertStringContainsString( 'Copyright © ' . wp_date( 'Y' ), $html );
-		$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic"', $html );
-		$this->assertStringContainsString( '>Rockets Are Nostalgic</a>', $html );
+		$this->assertStringNotContainsString( 'Copyright', $html );
+		$this->assertStringContainsString( 'href="https://github.com/RocketsAreNostalgic" dir="ltr"', $html );
+		$this->assertStringContainsString( '>Turnstile for Jetpack Forms ' . RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION . '</p>', $html );
 		$this->assertStringContainsString( 'Protects your Jetpack forms with Cloudflare Turnstile', $html );
 		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-mark\.svg[^"]*" width="48" height="48" alt=""#', $html );
 		$this->assertMatchesRegularExpression( '#assets/ran-turnstile-overview\.svg[^"]*" width="1200" height="676" alt=""#', $html );
