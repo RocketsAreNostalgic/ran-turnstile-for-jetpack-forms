@@ -304,7 +304,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$links = Admin::plugin_action_links( array() );
 
 		$this->assertCount( 1, $links );
-		$this->assertStringContainsString( 'tab=settings', $links[0] );
+		$this->assertStringContainsString( 'admin.php?page=' . Admin::PAGE_SLUG . '&#038;tab=settings', $links[0] );
 		$this->assertStringContainsString( '>Settings</a>', $links[0] );
 	}
 
@@ -350,7 +350,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
 
 		foreach ( array( 'settings', 'ran-apps' ) as $parent ) {
-			wp_dequeue_style( Admin::SHELL_STYLE_HANDLE );
+			wp_styles()->queue = array();
 			Admin::enqueue_scripts( $parent . '_page_' . Admin::PAGE_SLUG );
 			$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
 		}

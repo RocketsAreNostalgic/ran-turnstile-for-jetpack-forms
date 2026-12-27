@@ -23,7 +23,7 @@ Jetpack still runs the form, sends your notifications and saves the responses.
 2. Download `ran-turnstile-for-jetpack-forms-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/releases). Don't use GitHub's **Source code** archives.
 3. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN Turnstile for Jetpack Forms**.
 4. In your Cloudflare account, open **Turnstile** and add your site. Cloudflare gives you a site key and a secret key.
-5. Open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you use more than one of our plugins. Go to the **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there.
+5. Open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you have that menu. Go to the **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there.
 6. Choose **Run health check**, which tests your keys with Cloudflare without sending a message.
 7. Send yourself a message from a form on your site. Jetpack's form preview skips the check, so it won't tell you if this is working.
 

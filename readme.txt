@@ -51,7 +51,7 @@ This plugin only covers Jetpack forms. If you want Turnstile on your login page,
 1. Install and activate Jetpack, and turn on its forms.
 2. In **Plugins → Add Plugin**, search for "RAN Turnstile for Jetpack Forms", then install and activate it.
 3. In your Cloudflare account, open **Turnstile** and add your site. Cloudflare gives you a site key and a secret key.
-4. In WordPress, open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you use more than one of our plugins. Go to the plugin's own **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there.
+4. In WordPress, open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you have that menu. Go to the plugin's own **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there.
 5. Run the health check, then send yourself a message from a form on your site. Jetpack's form preview skips the check, so it won't tell you if this is working.
 
 == Frequently Asked Questions ==
@@ -126,7 +126,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * After you run the health check, the page now shows you the result.
 * The plugin has a new logo, and its settings page has a new header and colors.
 * In high contrast mode, the settings page now shows which tab you're on.
-* If you use more than one of our plugins, their pages are now together under RAN Apps in the sidebar.
+* If you can open settings for more than one of our plugins, they're now together under RAN Apps in the sidebar.
 * Tested with WordPress 7.2.
 
 See the [full history on GitHub](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/blob/main/CHANGELOG.md).
