@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.5.0](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/compare/v0.4.4...v0.5.0) (2026-12-28)
+
+
+### Features
+
+* **admin:** adopt the current RAN admin header ([#66](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/66)) ([e18b87e](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/e18b87ec574d33c7c4e538862cee6dc94fc82cca))
+* **admin:** use shared header 2.5.0 and drop unused code ([#96](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/96)) ([79c072b](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/79c072bdac0d9843e4dd614bf6384f5fdfd34807))
+* **admin:** use the shared footer and RAN Apps menu ([#84](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/84)) ([0dddce0](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/0dddce0f474a4f2d734c0f93b9565c5438e1ca15))
+* give the plugin its new logo and colors ([#76](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/76)) ([b39d4ab](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/b39d4ab659880910f624a8e87d01d48abc212d15))
+* **settings:** match the current WordPress design ([#77](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/77)) ([03cd138](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/03cd138f16d830a8534989e52266b2f77c3248ca))
+* **settings:** set up either pair of test keys ([#80](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/80)) ([55907eb](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/55907eb49805937367b92dbac149bbc1950dd3af))
+* **settings:** use one settings card and a disclosure ([#79](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/79)) ([c982d0e](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/c982d0eac5e934bed77fb7afc7145b25983bd716))
+
+
+### Bug Fixes
+
+* **admin:** explain why the health check fails ([#95](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/95)) ([1b31b45](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/1b31b45563c343da8ac17653688d9baa474f21de))
+* **admin:** show the current tab in high contrast mode ([#83](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/83)) ([e920b70](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/e920b70e1717046dd76a83ec8a94ff4e20d1f4bc))
+* **admin:** show the health check result after it runs ([#65](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/65)) ([99701db](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/99701db88225924bf905c659d3363cd4608f6c38))
+* keep good messages out of spam on a recheck ([#71](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/71)) ([a4900c6](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/a4900c63440849c7017efca1953d4193523c93cb))
+* **settings:** refuse any test key on a live site ([#99](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/99)) ([15ad884](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/15ad8840fc65abe6f4a1c0b78be5c151869d3cc0))
+* show refusals and warn when protection can't work ([#94](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/94)) ([edb545b](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/edb545b83e6901d0d32e0a80b5b46374fb2395f7))
+* **uninstall:** remove saved keys when the plugin is deleted ([#55](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/55)) ([f938c0f](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/f938c0f71e86be0668a32655d864db2dc8fe4ab0))
+
+
+### Miscellaneous Chores
+
+* **metadata:** list rocketsarenostalgic as the contributor ([#64](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/issues/64)) ([a4bb39e](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/commit/a4bb39ea78f3b23b92113ee823540f6dfcadfc2b))
+
 ## [0.4.4](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/compare/v0.4.3...v0.4.4) (2026-10-09)
 
 
