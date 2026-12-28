@@ -394,10 +394,10 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 
 	/** The shared menu can move the page, so its styles load wherever it is. */
 	public function test_page_works_wherever_the_menu_puts_it(): void {
-		unset( $GLOBALS['rocketsarenostalgic_apps_menu'] );
+		unset( $GLOBALS['ran_rocketsarenostalgic_apps_menu'] );
 		Admin::add_page();
-		$page = $GLOBALS['rocketsarenostalgic_apps_menu']['pages'][ Admin::PAGE_SLUG ];
-		unset( $GLOBALS['rocketsarenostalgic_apps_menu'] );
+		$page = $GLOBALS['ran_rocketsarenostalgic_apps_menu']['pages'][ Admin::PAGE_SLUG ];
+		unset( $GLOBALS['ran_rocketsarenostalgic_apps_menu'] );
 		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
 		$this->assertSame( 'RAN Apps', $page['menu_title'] );
 
