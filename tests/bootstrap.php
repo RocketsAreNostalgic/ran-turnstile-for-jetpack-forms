@@ -30,6 +30,7 @@ if ( ! defined( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH' ) ) {
 }
 
 require_once $ran_turnstile_tests_dir . '/includes/functions.php';
+require_once __DIR__ . '/class-contact-form.php';
 
 tests_add_filter(
 	'muplugins_loaded',

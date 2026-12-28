@@ -47,14 +47,23 @@ final class HealthCheck {
 	}
 
 	/**
-	 * Check that this plugin and Jetpack Forms are loaded.
+	 * Check that this plugin is loaded, and that Jetpack's forms are turned on.
+	 *
+	 * Jetpack only registers its feedback post type when they're on. Its form block isn't
+	 * a safe sign, because Jetpack 13.3.1 registers that either way.
 	 *
 	 * @return list<array{status: string, label: string, message: string}> Result rows.
 	 */
 	private static function check_runtime(): array {
 		return array(
 			self::status( class_exists( __CLASS__ ), __( 'RAN Turnstile', 'ran-turnstile-for-jetpack-forms' ), __( 'RAN Turnstile for Jetpack Forms is loaded.', 'ran-turnstile-for-jetpack-forms' ), __( 'The plugin is not loaded correctly.', 'ran-turnstile-for-jetpack-forms' ) ),
-			self::status( class_exists( '\\Automattic\\Jetpack\\Forms\\ContactForm\\Contact_Form' ), __( 'Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ), __( 'Jetpack Forms is available.', 'ran-turnstile-for-jetpack-forms' ), __( 'Jetpack Forms is not available.', 'ran-turnstile-for-jetpack-forms' ) ),
+			self::status(
+				post_type_exists( 'feedback' ),
+				__( 'Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
+				__( 'Jetpack’s forms are turned on.', 'ran-turnstile-for-jetpack-forms' ),
+				/* translators: %s: address of Jetpack's list of modules. */
+				sprintf( __( 'Jetpack’s forms are turned off, so there’s nothing to protect. Activate Forms (called Contact Form in older versions) in Jetpack’s list of modules: %s', 'ran-turnstile-for-jetpack-forms' ), admin_url( 'admin.php?page=jetpack_modules' ) )
+			),
 		);
 	}
 

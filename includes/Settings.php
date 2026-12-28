@@ -202,6 +202,16 @@ final class Settings {
 	}
 
 	/**
+	 * Check whether a key is one of Cloudflare's test keys, including those this plugin doesn't offer.
+	 *
+	 * @param string $key Site key or secret key.
+	 * @return bool True if it's a test key. Real keys start with 0x.
+	 */
+	public static function is_test_key( string $key ): bool {
+		return 1 === preg_match( '/^[123]x0+[A-F]{2}$/', $key );
+	}
+
+	/**
 	 * Check whether the always-pass keys must be refused, because they'd let every bot through a live site.
 	 *
 	 * @return bool True if a live site uses the always-pass pair.

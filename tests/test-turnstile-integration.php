@@ -5,6 +5,7 @@
  * @package RAN_Turnstile_For_Jetpack_Forms
  */
 
+use Automattic\Jetpack\Forms\ContactForm\Contact_Form;
 use RAN\TurnstileForJetpackForms\Admin;
 use RAN\TurnstileForJetpackForms\HealthCheck;
 use RAN\TurnstileForJetpackForms\Settings;
@@ -21,7 +22,10 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$GLOBALS['wp_settings_errors'] = array();
 		$_GET                          = array();
 		$_POST                         = array();
-		unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['REMOTE_ADDR'] );
+		Contact_Form::$forms           = array();
+		Contact_Form::$last            = null;
+		( new ReflectionProperty( Turnstile::class, 'refusal' ) )->setValue( null, null );
+		unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['REMOTE_ADDR'] );
 		remove_all_filters( 'pre_http_request' );
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_environment_type' );
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_should_protect_form' );
@@ -326,7 +330,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$_GET['tab'] = 'settings';
 		Admin::enqueue_scripts( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
-		$this->assertContains( 'wp-element', wp_scripts()->registered[ Admin::CARD_HANDLE ]->deps );
+		$this->assertSame( array( 'wp-compose', 'wp-element', 'wp-primitives' ), wp_scripts()->registered[ Admin::CARD_HANDLE ]->deps );
 		$this->assertTrue( wp_style_is( Admin::CARD_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
 
@@ -456,6 +460,126 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( 0, $requests );
 	}
 
+	/** The filter gets the identity in Jetpack's signed token when there is one. */
+	public function test_filter_uses_the_form_jetpack_signed(): void {
+		$this->configure_enabled_plugin();
+		$this->exclude_form_hash( 'excluded-hash' );
+		$this->prepare_submission( '303-1', 'excluded-hash' );
+		$_POST['jetpack_contact_form_jwt'] = '303|ordinary-hash';
+
+		$this->assertWPError( Turnstile::validate_submission( false, array() ) );
+
+		$this->prepare_submission( '303', 'ordinary-hash' );
+		$_POST['jetpack_contact_form_jwt'] = '303-1|excluded-hash';
+
+		$this->assertFalse( Turnstile::validate_submission( false, array() ) );
+	}
+
+	/** Without a signed token, the filter gets the identity of the form Jetpack found. */
+	public function test_filter_uses_the_id_of_the_form_jetpack_found(): void {
+		$this->configure_enabled_plugin();
+		$context = array();
+		add_filter(
+			'ran_turnstile_for_jetpack_forms_should_protect_form',
+			static function ( $protect, $received ) use ( &$context ) {
+				$context = $received;
+				return $protect;
+			},
+			10,
+			2
+		);
+		$this->prepare_submission( '303', 'form-hash' );
+		$_POST['contact-form-id'] = '404';
+
+		Turnstile::validate_submission( false, array() );
+
+		$this->assertSame( '303', $context['form_id'] );
+		$this->assertSame( 'form-hash', $context['form_hash'] );
+	}
+
+	/**
+	 * The filter gets the post for every form in it, and 0 for forms elsewhere.
+	 *
+	 * @dataProvider provide_form_ids
+	 *
+	 * @param string $form_id Jetpack form ID.
+	 * @param int    $post_id Expected post ID.
+	 */
+	public function test_filter_receives_the_post_id( string $form_id, int $post_id ): void {
+		$this->configure_enabled_plugin();
+		$received = null;
+		add_filter(
+			'ran_turnstile_for_jetpack_forms_should_protect_form',
+			static function ( $protect, $context ) use ( &$received ) {
+				$received = $context['post_id'];
+				return $protect;
+			},
+			10,
+			2
+		);
+
+		Turnstile::append_widget( $this->form_html( $form_id ) );
+
+		$this->assertSame( $post_id, $received );
+	}
+
+	/**
+	 * Form IDs from Jetpack's different versions and places.
+	 *
+	 * @return array<string,array{string,int}> Form ID and expected post ID.
+	 */
+	public static function provide_form_ids(): array {
+		return array(
+			'first form in a post'  => array( '9', 9 ),
+			'second form in a post' => array( '9-2', 9 ),
+			'no post'               => array( '-2-1', 0 ),
+			'widget'                => array( 'widget-text-3', 0 ),
+			'template'              => array( 'block-template-page', 0 ),
+		);
+	}
+
+	/** After a reload, the refused form says why above itself, and other forms say nothing. */
+	public function test_refusal_shows_above_its_own_form(): void {
+		$this->configure_enabled_plugin();
+		$this->prepare_submission( '101', 'refused-hash' );
+		Turnstile::validate_submission( false, array() );
+
+		$refused = Turnstile::append_widget( '<div>' . $this->form_html( '101', 'refused-hash' ) . '</div>' );
+		$other   = Turnstile::append_widget( $this->form_html( '101-1', 'other-hash' ) );
+
+		$this->assertStringStartsWith( '<div><div class="ran-turnstile-refusal form-error" role="alert" tabindex="-1" autofocus>', $refused );
+		$this->assertStringContainsString( '<strong>Your message wasn’t sent.</strong> Verification is required. Please try again.', $refused );
+		$this->assertStringContainsString( '<noscript><p class="form-error-message">This form needs JavaScript.', $refused );
+		$this->assertSame( $refused, Turnstile::append_widget( $refused ) );
+		$this->assertStringNotContainsString( 'ran-turnstile-refusal', $other );
+	}
+
+	/** Translations can change the message, so it's escaped. */
+	public function test_refusal_is_escaped(): void {
+		$this->configure_enabled_plugin();
+		$this->prepare_submission();
+		$translate = static fn( $text, $original ) => 'Verification is required. Please try again.' === $original ? '<img src=x onerror=alert(1)>' : $text;
+		add_filter( 'gettext', $translate, 10, 2 );
+		Turnstile::validate_submission( false, array() );
+		remove_filter( 'gettext', $translate );
+
+		$html = Turnstile::append_widget( $this->form_html() );
+
+		$this->assertStringContainsString( '&lt;img src=x', $html );
+		$this->assertStringNotContainsString( '<img', $html );
+	}
+
+	/** An accepted message leaves nothing above the form. */
+	public function test_accepted_message_shows_no_refusal(): void {
+		$this->configure_enabled_plugin();
+		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
+		$body = null;
+		$this->mock_cloudflare_success( $body );
+		Turnstile::validate_submission( false, array() );
+
+		$this->assertStringNotContainsString( 'ran-turnstile-refusal', Turnstile::append_widget( $this->form_html() ) );
+	}
+
 	/** Enabled protection fails closed when the browser provides no token. */
 	public function test_missing_token_fails_closed_without_http_request(): void {
 		$this->configure_enabled_plugin();
@@ -514,29 +638,23 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( 'ran_turnstile_for_jetpack_forms_missing', $result->get_error_code() );
 	}
 
-	/** Successful validation sends a valid remote IP and preserves false state. */
-	public function test_validation_success_includes_valid_remote_ip(): void {
+	/** Cloudflare gets the secret key and the token, and never the visitor's address. */
+	public function test_validation_sends_only_the_key_and_token(): void {
 		$this->configure_enabled_plugin();
 		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
 		$_SERVER['HTTP_CF_CONNECTING_IP'] = '203.0.113.9';
+		$_SERVER['REMOTE_ADDR']           = '203.0.113.10';
 		$captured_body                    = array();
 		$this->mock_cloudflare_success( $captured_body );
 
 		$this->assertFalse( Turnstile::validate_submission( false, array() ) );
-		$this->assertSame( '203.0.113.9', $captured_body['remoteip'] );
-		$this->assertSame( 'accepted-token', $captured_body['response'] );
-	}
-
-	/** Invalid IP values are not forwarded to Cloudflare. */
-	public function test_validation_omits_invalid_remote_ip(): void {
-		$this->configure_enabled_plugin();
-		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
-		$_SERVER['REMOTE_ADDR'] = 'not-an-ip';
-		$captured_body          = array();
-		$this->mock_cloudflare_success( $captured_body );
-
-		Turnstile::validate_submission( false, array() );
-		$this->assertArrayNotHasKey( 'remoteip', $captured_body );
+		$this->assertSame(
+			array(
+				'secret'   => 'secret-key',
+				'response' => 'accepted-token',
+			),
+			$captured_body
+		);
 	}
 
 	/** Failed verification returns a visitor-safe WP_Error. */
@@ -685,6 +803,145 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertFalse( Settings::can_use_turnstile() );
 	}
 
+	/**
+	 * While protection is on but can't work, administrators see why on the main screens.
+	 *
+	 * @dataProvider provide_protection_problems
+	 *
+	 * @param string $site_key    Saved site key.
+	 * @param string $secret_key  Saved secret key.
+	 * @param string $environment Environment type.
+	 * @param string $expected    Text in the notice, or an empty string if there's no notice.
+	 */
+	public function test_notice_says_why_protection_cannot_work( string $site_key, string $secret_key, string $environment, string $expected ): void {
+		$settings = array(
+			'turnstile_enabled'    => 1,
+			'turnstile_site_key'   => $site_key,
+			'turnstile_secret_key' => $secret_key,
+		);
+		update_option( Settings::OPTION_NAME, $settings );
+		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn(): string => $environment );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		foreach ( array( 'dashboard', 'plugins', 'edit-page' ) as $screen ) {
+			$notice = $this->get_protection_notice( $screen );
+
+			if ( '' === $expected ) {
+				$this->assertSame( '', $notice );
+			} else {
+				$this->assertStringContainsString( $expected, $notice );
+				$this->assertStringContainsString( 'notice-error', $notice );
+				$this->assertStringNotContainsString( 'is-dismissible', $notice );
+				$this->assertStringContainsString( 'tab=settings', $notice );
+			}
+		}
+
+		$this->assertSame( '', $this->get_protection_notice( 'options-general' ) );
+
+		$_GET['tab'] = 'settings';
+		$notice      = $this->get_protection_notice( 'settings_page_' . Admin::PAGE_SLUG );
+		$this->assertSame( '' === $expected, '' === $notice );
+		$this->assertStringNotContainsString( '<a ', $notice );
+
+		update_option( Settings::OPTION_NAME, array_merge( $settings, array( 'turnstile_enabled' => 0 ) ) );
+		$this->assertSame( '', $this->get_protection_notice( 'dashboard' ) );
+	}
+
+	/**
+	 * Keys that can't work, and some that can.
+	 *
+	 * @return array<string,array{string,string,string,string}> Site key, secret key, environment type and expected text.
+	 */
+	public static function provide_protection_problems(): array {
+		return array(
+			'no keys'                  => array( '', '', 'production', 'the site key and secret key are missing' ),
+			'no site key'              => array( '', 'secret-key', 'production', 'the site key is missing' ),
+			'no secret key'            => array( 'site-key', '', 'local', 'the secret key is missing' ),
+			'always pass, live site'   => array( Settings::TURNSTILE_TEST_SITE_KEY, Settings::TURNSTILE_TEST_SECRET_KEY, 'production', 'treats this as a live site' ),
+			'always fail, live site'   => array( Settings::TURNSTILE_FAIL_TEST_SITE_KEY, Settings::TURNSTILE_FAIL_TEST_SECRET_KEY, 'production', 'treats this as a live site' ),
+			'one test key, live site'  => array( '0x4AAAAAAAexample', Settings::TURNSTILE_TEST_SECRET_KEY, 'production', 'treats this as a live site' ),
+			'always pass, development' => array( Settings::TURNSTILE_TEST_SITE_KEY, Settings::TURNSTILE_TEST_SECRET_KEY, 'local', '' ),
+			'real keys, live site'     => array( '0x4AAAAAAAexample', '0x4AAAAAAAexamplesecret', 'production', '' ),
+		);
+	}
+
+	/** Only people who can change the settings see the notice. */
+	public function test_notice_is_only_for_administrators(): void {
+		update_option( Settings::OPTION_NAME, array( 'turnstile_enabled' => 1 ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$this->assertSame( '', $this->get_protection_notice( 'dashboard' ) );
+	}
+
+	/** Someone without permission is told so, instead of that the site broke. */
+	public function test_health_check_without_permission_is_forbidden(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$response = null;
+		$handler  = static function () use ( &$response ) {
+			return static function ( $message, $title, $args ) use ( &$response ) {
+				unset( $title );
+				$response = $args['response'] ?? null;
+				throw new RuntimeException( $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test-only signal, never printed.
+			};
+		};
+		add_filter( 'wp_die_handler', $handler, 20 );
+
+		try {
+			Admin::run_health_check();
+			$this->fail( 'The health check ran without permission.' );
+		} catch ( RuntimeException $refusal ) {
+			$this->assertStringContainsString( 'not allowed', $refusal->getMessage() );
+		} finally {
+			remove_filter( 'wp_die_handler', $handler, 20 );
+		}
+
+		$this->assertSame( 403, $response );
+	}
+
+	/** Every status is a translated word, in the heading and in the table. */
+	public function test_health_check_statuses_are_translated(): void {
+		$translate = static fn( $text, $original, $context ) => 'health check result' === $context ? 'x-' . $original : $text;
+		add_filter( 'gettext_with_context', $translate, 10, 3 );
+		$checks    = array();
+		foreach ( array( 'pass', 'warning', 'error', 'skipped' ) as $status ) {
+			$checks[] = array(
+				'status'  => $status,
+				'label'   => 'Label',
+				'message' => 'Message',
+			);
+		}
+		$render = new ReflectionMethod( Admin::class, 'render_health_result' );
+		$render->setAccessible( true );
+
+		ob_start();
+		$render->invoke(
+			null,
+			array(
+				'overall' => 'error',
+				'checks'  => $checks,
+			)
+		);
+		$html = (string) ob_get_clean();
+		remove_filter( 'gettext_with_context', $translate );
+
+		$this->assertStringContainsString( 'Latest result: x-Fail', $html );
+		foreach ( array( 'x-Pass', 'x-Warning', 'x-Fail', 'x-Skipped' ) as $word ) {
+			$this->assertStringContainsString( '>' . $word . '</strong>', $html );
+		}
+	}
+
+	/** Jetpack's code can be loaded while its forms are off, and then there's nothing to protect. */
+	public function test_health_check_reports_whether_jetpack_forms_are_on(): void {
+		$off = array_column( HealthCheck::run()['checks'], null, 'label' )['Jetpack Forms'];
+		register_post_type( 'feedback' );
+		$on = array_column( HealthCheck::run()['checks'], null, 'label' )['Jetpack Forms'];
+		unregister_post_type( 'feedback' );
+
+		$this->assertSame( 'error', $off['status'] );
+		$this->assertStringContainsString( 'page=jetpack_modules', $off['message'] );
+		$this->assertSame( 'pass', $on['status'] );
+	}
+
 	/** Running the health check returns to the tab and section that show its result. */
 	public function test_health_check_returns_to_its_result(): void {
 		$this->configure_enabled_plugin();
@@ -761,6 +1018,29 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Leave one form out with the public filter.
+	 *
+	 * @param string $form_hash Jetpack form hash.
+	 * @return void
+	 */
+	private function exclude_form_hash( string $form_hash ): void {
+		add_filter( 'ran_turnstile_for_jetpack_forms_should_protect_form', static fn( $protect, $context ) => $form_hash === $context['form_hash'] ? false : $protect, 10, 2 );
+	}
+
+	/**
+	 * Get the notice about protection on one admin screen.
+	 *
+	 * @param string $screen Screen ID.
+	 * @return string Notice HTML, or an empty string.
+	 */
+	private function get_protection_notice( string $screen ): string {
+		set_current_screen( $screen );
+		ob_start();
+		Admin::render_protection_notice();
+		return (string) ob_get_clean();
+	}
+
+	/**
 	 * Get HTML like a Jetpack form's, with its hidden fields and button.
 	 *
 	 * @param string $form_id   Jetpack form ID.
@@ -772,7 +1052,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Fill the request the way a browser sends a Jetpack form.
+	 * Fill the request the way a browser sends a Jetpack form, and let Jetpack find that form.
 	 *
 	 * @param string $form_id   Jetpack form ID.
 	 * @param string $form_hash Jetpack form hash.
@@ -784,6 +1064,8 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 			'contact-form-id'   => $form_id,
 			'contact-form-hash' => $form_hash,
 		);
+
+		Contact_Form::$forms[ $form_hash ] = new Contact_Form( $form_id, $form_hash );
 
 		if ( '' !== $token ) {
 			$_POST[ Turnstile::RESPONSE_FIELD ] = $token;
