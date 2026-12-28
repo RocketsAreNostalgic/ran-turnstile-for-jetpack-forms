@@ -175,98 +175,102 @@ msgstr ""
 msgid "Runs safe diagnostics without sending mail, submitting a form, or creating feedback posts. Cloudflare validation occurs only when you press the button."
 msgstr ""
 
-#: includes/Admin.php:360
-#: includes/Admin.php:364
+#: includes/Admin.php:359
+msgid "If the button is gray, wait for Cloudflare’s box to finish. If the box asks you to tick it, do that first."
+msgstr ""
+
+#: includes/Admin.php:361
+#: includes/Admin.php:365
 msgid "Run health check"
 msgstr ""
 
-#: includes/Admin.php:373
+#: includes/Admin.php:374
 msgid "Turnstile for Jetpack Forms"
 msgstr ""
 
-#: includes/Admin.php:389
+#: includes/Admin.php:390
 msgid "Sorry, you are not allowed to run this health check."
 msgstr ""
 
-#: includes/Admin.php:415
+#: includes/Admin.php:416
 msgid "Local testing keys"
 msgstr ""
 
-#: includes/Admin.php:419
+#: includes/Admin.php:420
 msgid "WordPress treats this as a live site, where test keys would make your forms refuse every message. To use them on a development site, set WP_ENVIRONMENT_TYPE to local, development or staging first."
 msgstr ""
 
-#: includes/Admin.php:421
+#: includes/Admin.php:422
 msgid "Use Cloudflare’s test keys on a development site. Each button turns protection on, and replaces the keys you have saved."
 msgstr ""
 
-#: includes/Admin.php:426
+#: includes/Admin.php:427
 msgid "Always-pass site key"
 msgstr ""
 
-#: includes/Admin.php:430
+#: includes/Admin.php:431
 msgid "Always-pass secret key"
 msgstr ""
 
-#: includes/Admin.php:433
+#: includes/Admin.php:434
 msgid "Turnstile lets every message through."
 msgstr ""
 
-#: includes/Admin.php:437
+#: includes/Admin.php:438
 msgid "Always-fail site key"
 msgstr ""
 
-#: includes/Admin.php:441
+#: includes/Admin.php:442
 msgid "Always-fail secret key"
 msgstr ""
 
-#: includes/Admin.php:444
+#: includes/Admin.php:445
 msgid "Turnstile refuses every message, so you can see what visitors see. The health check fails too."
 msgstr ""
 
-#: includes/Admin.php:448
+#: includes/Admin.php:449
 msgid "Set up always pass"
 msgstr ""
 
-#: includes/Admin.php:449
+#: includes/Admin.php:450
 msgid "Set up always fail"
-msgstr ""
-
-#: includes/Admin.php:476
-msgctxt "health check result"
-msgid "Pass"
 msgstr ""
 
 #: includes/Admin.php:477
 msgctxt "health check result"
-msgid "Warning"
+msgid "Pass"
 msgstr ""
 
 #: includes/Admin.php:478
 msgctxt "health check result"
+msgid "Warning"
+msgstr ""
+
+#: includes/Admin.php:479
+msgctxt "health check result"
 msgid "Skipped"
 msgstr ""
 
-#: includes/Admin.php:481
+#: includes/Admin.php:482
 msgctxt "health check result"
 msgid "Fail"
 msgstr ""
 
 #. translators: %s: health-check status.
-#: includes/Admin.php:496
+#: includes/Admin.php:497
 #, php-format
 msgid "Latest result: %s"
 msgstr ""
 
-#: includes/Admin.php:498
+#: includes/Admin.php:499
 msgid "Check"
 msgstr ""
 
-#: includes/Admin.php:498
+#: includes/Admin.php:499
 msgid "Status"
 msgstr ""
 
-#: includes/Admin.php:498
+#: includes/Admin.php:499
 msgid "Detail"
 msgstr ""
 
@@ -347,16 +351,23 @@ msgid "Cloudflare always-pass test keys are blocked in a production environment.
 msgstr ""
 
 #: includes/HealthCheck.php:119
-#: includes/HealthCheck.php:124
-msgid "Turnstile validation"
+msgid "Cloudflare accepted the configured key pair and token."
 msgstr ""
 
-#: includes/HealthCheck.php:119
+#: includes/HealthCheck.php:124
+msgid "This is expected. You’re using Cloudflare’s test keys that always fail, so your forms refuse every message. To accept messages, replace both keys."
+msgstr ""
+
+#: includes/HealthCheck.php:126
 msgid "Cloudflare’s box didn’t pass, so there was no result to check. If it shows an error, make sure your site key is right, and that Cloudflare has this site’s address."
 msgstr ""
 
-#: includes/HealthCheck.php:124
-msgid "Cloudflare accepted the configured key pair and token."
+#: includes/HealthCheck.php:128
+msgid "Cloudflare didn’t accept the result from its box, so the secret key may be wrong. In your Cloudflare account, copy the site key and secret key again from the same widget. Save them here, then run this check again."
+msgstr ""
+
+#: includes/HealthCheck.php:131
+msgid "Turnstile validation"
 msgstr ""
 
 #: includes/Turnstile.php:192
