@@ -18,8 +18,8 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: ran-turnstile-for-jetpack-forms.php
-#: includes/Admin.php:61
-#: includes/Admin.php:272
+#: includes/Admin.php:64
+#: includes/Admin.php:277
 msgid "RAN Turnstile for Jetpack Forms"
 msgstr ""
 
@@ -35,7 +35,7 @@ msgstr ""
 
 #. Author of the plugin
 #: ran-turnstile-for-jetpack-forms.php
-#: includes/Admin.php:274
+#: includes/Admin.php:279
 msgid "Rockets Are Nostalgic"
 msgstr ""
 
@@ -44,329 +44,324 @@ msgstr ""
 msgid "https://github.com/RocketsAreNostalgic"
 msgstr ""
 
-#: includes/Admin.php:62
-#: includes/HealthCheck.php:97
+#: includes/Admin.php:65
+#: includes/HealthCheck.php:93
 msgid "Turnstile"
 msgstr ""
 
-#: includes/Admin.php:101
-#: includes/Admin.php:294
+#: includes/Admin.php:66
+msgid "RAN Apps"
+msgstr ""
+
+#: includes/Admin.php:105
+#: includes/Admin.php:299
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:130
+#: includes/Admin.php:134
 msgid "RAN Turnstile for Jetpack Forms:"
 msgstr ""
 
-#: includes/Admin.php:133
+#: includes/Admin.php:137
 msgid "Open the Turnstile settings"
 msgstr ""
 
-#: includes/Admin.php:153
+#: includes/Admin.php:157
 msgid "Protection is on, but the site key and secret key are missing, so your forms refuse every message. Add both keys from Cloudflare, or turn protection off."
 msgstr ""
 
-#: includes/Admin.php:155
+#: includes/Admin.php:159
 msgid "Protection is on, but the site key is missing, so your forms refuse every message. Add the site key from Cloudflare, or turn protection off."
 msgstr ""
 
-#: includes/Admin.php:157
+#: includes/Admin.php:161
 msgid "Protection is on, but the secret key is missing, so your forms refuse every message. Add the secret key from Cloudflare, or turn protection off."
 msgstr ""
 
-#: includes/Admin.php:159
+#: includes/Admin.php:163
 msgid "Protection is on with Cloudflare’s test keys, but WordPress treats this as a live site. Test keys don’t work on a live site, and your forms may refuse every message. Replace them with your own keys from Cloudflare, or turn protection off."
 msgstr ""
 
-#: includes/Admin.php:165
+#: includes/Admin.php:169
 msgid "This site has keys in wp-config.php, so check them there first."
 msgstr ""
 
-#: includes/Admin.php:228
+#: includes/Admin.php:233
 msgid "Protects your Jetpack forms with Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Admin.php:230
+#: includes/Admin.php:235
 msgid "RAN Turnstile for Jetpack Forms puts Cloudflare Turnstile in front of every Jetpack form on your site. Add your Cloudflare keys once, and any form you add later is covered too."
 msgstr ""
 
-#: includes/Admin.php:234
+#: includes/Admin.php:239
 msgid "What your visitors see"
 msgstr ""
 
-#: includes/Admin.php:235
+#: includes/Admin.php:240
 msgid "Turnstile checks their browser in the background, and they press Send as usual. If Cloudflare isn’t sure about them, a box to tick appears at the bottom of the form."
 msgstr ""
 
-#: includes/Admin.php:242
+#: includes/Admin.php:247
 msgid "Documentation and support"
 msgstr ""
 
-#: includes/Admin.php:244
+#: includes/Admin.php:249
 msgid "Read the documentation"
 msgstr ""
 
-#: includes/Admin.php:245
+#: includes/Admin.php:250
 msgid "Turnstile documentation"
 msgstr ""
 
-#: includes/Admin.php:246
+#: includes/Admin.php:251
 msgid "Jetpack Form block support"
 msgstr ""
 
-#: includes/Admin.php:247
+#: includes/Admin.php:252
 msgid "Report an issue on GitHub"
 msgstr ""
 
-#: includes/Admin.php:285
-#: includes/HealthCheck.php:59
+#: includes/Admin.php:290
+#: includes/HealthCheck.php:55
 msgid "RAN Turnstile"
 msgstr ""
 
-#: includes/Admin.php:289
+#: includes/Admin.php:294
 msgid "Overview"
 msgstr ""
 
-#: includes/Admin.php:311
+#: includes/Admin.php:316
 msgid "Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Admin.php:314
+#: includes/Admin.php:319
 msgid "Site key"
 msgstr ""
 
-#: includes/Admin.php:318
+#: includes/Admin.php:323
 msgid "Secret key"
 msgstr ""
 
-#: includes/Admin.php:326
+#: includes/Admin.php:331
 msgid "Cloudflare secret saved."
 msgstr ""
 
-#: includes/Admin.php:328
+#: includes/Admin.php:333
 msgid "Enter the Cloudflare secret key. After it is saved, this field will show dots instead of the key."
 msgstr ""
 
-#: includes/Admin.php:334
+#: includes/Admin.php:339
 msgid "Enable Turnstile protection for all Jetpack forms"
 msgstr ""
 
-#: includes/Admin.php:335
+#: includes/Admin.php:340
 msgid "If you use Akismet, keep it on. Do not run another Turnstile integration on the same form unless code explicitly excludes that form from this plugin."
 msgstr ""
 
-#: includes/Admin.php:338
+#: includes/Admin.php:343
 msgid "Always show the Turnstile widget"
 msgstr ""
 
-#: includes/Admin.php:339
+#: includes/Admin.php:344
 msgid "Leave off to show the frontend widget only when Cloudflare requires visitor interaction (recommended). This does not change the widget mode configured for the site key in Cloudflare. The troubleshooting widget remains visible."
 msgstr ""
 
-#: includes/Admin.php:343
+#: includes/Admin.php:348
 msgid "Save settings"
 msgstr ""
 
-#: includes/Admin.php:352
+#: includes/Admin.php:357
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/Admin.php:353
+#: includes/Admin.php:358
 msgid "Runs safe diagnostics without sending mail, submitting a form, or creating feedback posts. Cloudflare validation occurs only when you press the button."
 msgstr ""
 
-#: includes/Admin.php:359
+#: includes/Admin.php:364
 msgid "If the button is gray, wait for Cloudflare’s box to finish. If the box asks you to tick it, do that first."
 msgstr ""
 
-#: includes/Admin.php:361
-#: includes/Admin.php:365
+#: includes/Admin.php:366
+#: includes/Admin.php:370
 msgid "Run health check"
 msgstr ""
 
-#: includes/Admin.php:374
+#: includes/Admin.php:379
 msgid "Turnstile for Jetpack Forms"
 msgstr ""
 
-#: includes/Admin.php:390
+#: includes/Admin.php:395
 msgid "Sorry, you are not allowed to run this health check."
 msgstr ""
 
-#: includes/Admin.php:416
+#: includes/Admin.php:421
 msgid "Local testing keys"
 msgstr ""
 
-#: includes/Admin.php:420
+#: includes/Admin.php:425
 msgid "WordPress treats this as a live site, where test keys would make your forms refuse every message. To use them on a development site, set WP_ENVIRONMENT_TYPE to local, development or staging first."
 msgstr ""
 
-#: includes/Admin.php:422
+#: includes/Admin.php:427
 msgid "Use Cloudflare’s test keys on a development site. Each button turns protection on, and replaces the keys you have saved."
 msgstr ""
 
-#: includes/Admin.php:427
+#: includes/Admin.php:432
 msgid "Always-pass site key"
 msgstr ""
 
-#: includes/Admin.php:431
+#: includes/Admin.php:436
 msgid "Always-pass secret key"
 msgstr ""
 
-#: includes/Admin.php:434
+#: includes/Admin.php:439
 msgid "Turnstile lets every message through."
 msgstr ""
 
-#: includes/Admin.php:438
+#: includes/Admin.php:443
 msgid "Always-fail site key"
 msgstr ""
 
-#: includes/Admin.php:442
+#: includes/Admin.php:447
 msgid "Always-fail secret key"
 msgstr ""
 
-#: includes/Admin.php:445
+#: includes/Admin.php:450
 msgid "Turnstile refuses every message, so you can see what visitors see. The health check fails too."
 msgstr ""
 
-#: includes/Admin.php:449
+#: includes/Admin.php:454
 msgid "Set up always pass"
 msgstr ""
 
-#: includes/Admin.php:450
+#: includes/Admin.php:455
 msgid "Set up always fail"
 msgstr ""
 
-#: includes/Admin.php:477
+#: includes/Admin.php:482
 msgctxt "health check result"
 msgid "Pass"
 msgstr ""
 
-#: includes/Admin.php:478
-msgctxt "health check result"
-msgid "Warning"
-msgstr ""
-
-#: includes/Admin.php:479
+#: includes/Admin.php:483
 msgctxt "health check result"
 msgid "Skipped"
 msgstr ""
 
-#: includes/Admin.php:482
+#: includes/Admin.php:486
 msgctxt "health check result"
 msgid "Fail"
 msgstr ""
 
 #. translators: %s: health-check status.
-#: includes/Admin.php:497
+#: includes/Admin.php:501
 #, php-format
 msgid "Latest result: %s"
 msgstr ""
 
-#: includes/Admin.php:499
+#: includes/Admin.php:503
 msgid "Check"
 msgstr ""
 
-#: includes/Admin.php:499
+#: includes/Admin.php:503
 msgid "Status"
 msgstr ""
 
-#: includes/Admin.php:499
+#: includes/Admin.php:503
 msgid "Detail"
 msgstr ""
 
-#: includes/HealthCheck.php:59
+#: includes/HealthCheck.php:55
 msgid "RAN Turnstile for Jetpack Forms is loaded."
 msgstr ""
 
-#: includes/HealthCheck.php:59
-msgid "The plugin is not loaded correctly."
-msgstr ""
-
-#: includes/HealthCheck.php:62
+#: includes/HealthCheck.php:58
 msgid "Jetpack Forms"
 msgstr ""
 
-#: includes/HealthCheck.php:63
+#: includes/HealthCheck.php:59
 msgid "Jetpack’s forms are turned on."
 msgstr ""
 
 #. translators: %s: address of Jetpack's list of modules.
-#: includes/HealthCheck.php:65
+#: includes/HealthCheck.php:61
 #, php-format
 msgid "Jetpack’s forms are turned off, so there’s nothing to protect. Activate Forms (called Contact Form in older versions) in Jetpack’s list of modules: %s"
 msgstr ""
 
+#: includes/HealthCheck.php:73
 #: includes/HealthCheck.php:77
-#: includes/HealthCheck.php:81
-#: includes/HealthCheck.php:84
+#: includes/HealthCheck.php:80
 msgid "Jetpack Forms coverage"
 msgstr ""
 
-#: includes/HealthCheck.php:77
+#: includes/HealthCheck.php:73
 msgid "Site-wide Turnstile protection is disabled."
 msgstr ""
 
-#: includes/HealthCheck.php:81
+#: includes/HealthCheck.php:77
 msgid "Site-wide protection cannot run until valid Turnstile keys are configured."
 msgstr ""
 
-#: includes/HealthCheck.php:84
+#: includes/HealthCheck.php:80
 msgid "All Jetpack forms are protected unless code explicitly excludes a form with the documented filter."
 msgstr ""
 
-#: includes/HealthCheck.php:97
+#: includes/HealthCheck.php:93
 msgid "Turnstile is disabled."
 msgstr ""
 
-#: includes/HealthCheck.php:101
+#: includes/HealthCheck.php:97
 msgid "Turnstile site key"
 msgstr ""
 
-#: includes/HealthCheck.php:101
+#: includes/HealthCheck.php:97
 msgid "A site key is present."
 msgstr ""
 
-#: includes/HealthCheck.php:101
+#: includes/HealthCheck.php:97
 msgid "The site key is missing."
 msgstr ""
 
-#: includes/HealthCheck.php:102
+#: includes/HealthCheck.php:98
 msgid "Turnstile secret key"
 msgstr ""
 
-#: includes/HealthCheck.php:102
+#: includes/HealthCheck.php:98
 msgid "A secret key is present."
 msgstr ""
 
-#: includes/HealthCheck.php:102
+#: includes/HealthCheck.php:98
 msgid "The secret key is missing."
 msgstr ""
 
-#: includes/HealthCheck.php:110
+#: includes/HealthCheck.php:106
 msgid "Environment safety"
 msgstr ""
 
-#: includes/HealthCheck.php:110
+#: includes/HealthCheck.php:106
 msgid "Cloudflare always-pass test keys are blocked in a production environment."
 msgstr ""
 
-#: includes/HealthCheck.php:119
+#: includes/HealthCheck.php:115
 msgid "Cloudflare accepted the configured key pair and token."
 msgstr ""
 
-#: includes/HealthCheck.php:124
+#: includes/HealthCheck.php:120
 msgid "This is expected. You’re using Cloudflare’s test keys that always fail, so your forms refuse every message. To accept messages, replace both keys."
 msgstr ""
 
-#: includes/HealthCheck.php:126
+#: includes/HealthCheck.php:122
 msgid "Cloudflare’s box didn’t pass, so there was no result to check. If it shows an error, make sure your site key is right, and that Cloudflare has this site’s address."
 msgstr ""
 
-#: includes/HealthCheck.php:128
+#: includes/HealthCheck.php:124
 msgid "Cloudflare didn’t accept the result from its box, so the secret key may be wrong. In your Cloudflare account, copy the site key and secret key again from the same widget. Save them here, then run this check again."
 msgstr ""
 
-#: includes/HealthCheck.php:131
+#: includes/HealthCheck.php:127
 msgid "Turnstile validation"
 msgstr ""
 

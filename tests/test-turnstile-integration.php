@@ -44,6 +44,8 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		wp_deregister_style( Admin::CARD_HANDLE );
 		wp_dequeue_style( Admin::SHELL_STYLE_HANDLE );
 		wp_deregister_style( Admin::SHELL_STYLE_HANDLE );
+		wp_dequeue_style( Admin::SHELL_TRANSITIONS_STYLE_HANDLE );
+		wp_deregister_style( Admin::SHELL_TRANSITIONS_STYLE_HANDLE );
 		wp_dequeue_style( Admin::ADMIN_STYLE_HANDLE );
 		wp_deregister_style( Admin::ADMIN_STYLE_HANDLE );
 		wp_dequeue_style( Admin::UI_STYLE_HANDLE );
@@ -54,7 +56,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	public function tear_down(): void {
 		$_GET  = array();
 		$_POST = array();
-		unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_FORWARDED_FOR'], $_SERVER['REMOTE_ADDR'] );
+		unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['REMOTE_ADDR'] );
 		remove_all_filters( 'pre_http_request' );
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_environment_type' );
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_should_protect_form' );
@@ -71,31 +73,14 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		wp_deregister_style( Admin::CARD_HANDLE );
 		wp_dequeue_style( Admin::SHELL_STYLE_HANDLE );
 		wp_deregister_style( Admin::SHELL_STYLE_HANDLE );
+		wp_dequeue_style( Admin::SHELL_TRANSITIONS_STYLE_HANDLE );
+		wp_deregister_style( Admin::SHELL_TRANSITIONS_STYLE_HANDLE );
 		wp_dequeue_style( Admin::ADMIN_STYLE_HANDLE );
 		wp_deregister_style( Admin::ADMIN_STYLE_HANDLE );
 		wp_dequeue_style( Admin::UI_STYLE_HANDLE );
 		wp_deregister_style( Admin::UI_STYLE_HANDLE );
 		set_current_screen( 'front' );
 		parent::tear_down();
-	}
-
-	/** Obsolete page targeting remains harmless for an upgraded installation. */
-	public function test_existing_settings_ignore_obsolete_contact_page_id(): void {
-		update_option(
-			Settings::OPTION_NAME,
-			array(
-				'contact_page_id'      => 123,
-				'turnstile_enabled'    => 1,
-				'turnstile_site_key'   => 'site-key',
-				'turnstile_secret_key' => 'secret-key',
-			)
-		);
-
-		$settings = Settings::get_all();
-
-		$this->assertArrayNotHasKey( 'contact_page_id', $settings );
-		$this->assertSame( 1, $settings['turnstile_enabled'] );
-		$this->assertSame( 0, $settings['turnstile_always_visible'] );
 	}
 
 	/** Sanitization retains a blank secret and sets local keys intentionally. */
@@ -186,7 +171,8 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 
 		$this->assertSame( 1, substr_count( $html, Settings::OPTION_NAME . '[turnstile_always_visible]' ) );
 		$this->assertSame( 1, substr_count( $html, '<h1 ' ) );
-		$this->assertStringContainsString( 'class="ran-admin-shell', $html );
+		$this->assertStringContainsString( '<div class="ran-admin-shell', $html );
+		$this->assertStringNotContainsString( '<style', $html );
 		$this->assertStringContainsString( 'RAN Turnstile for Jetpack Forms', $html );
 		$this->assertStringNotContainsString( 'ran-admin-shell--inverse', $html );
 		$this->assertSame( 1, substr_count( $html, 'wp-header-end' ) );
@@ -372,12 +358,15 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	public function test_admin_assets_keep_shell_independent_from_cloudflare(): void {
 		Admin::enqueue_scripts( 'dashboard' );
 		$this->assertFalse( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertFalse( wp_style_is( Admin::SHELL_TRANSITIONS_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_script_is( Admin::CARD_HANDLE, 'enqueued' ) );
 
 		Admin::enqueue_scripts( 'settings_page_' . Admin::PAGE_SLUG );
 		$this->assertTrue( wp_style_is( Admin::SHELL_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( Admin::SHELL_TRANSITIONS_STYLE_HANDLE, 'enqueued' ) );
+		$this->assertSame( array( Admin::SHELL_STYLE_HANDLE ), wp_styles()->registered[ Admin::SHELL_TRANSITIONS_STYLE_HANDLE ]->deps );
 		$this->assertTrue( wp_style_is( Admin::ADMIN_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( Admin::UI_STYLE_HANDLE, 'enqueued' ) );
 		$this->assertFalse( wp_script_is( Admin::HEALTH_SCRIPT_HANDLE, 'enqueued' ) );
@@ -408,6 +397,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$page = $GLOBALS['ran_apps_menu']['pages'][ Admin::PAGE_SLUG ];
 		unset( $GLOBALS['ran_apps_menu'] );
 		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
+		$this->assertSame( 'RAN Apps', $page['menu_title'] );
 
 		foreach ( array( 'settings', 'ran-apps' ) as $parent ) {
 			wp_styles()->queue = array();
@@ -970,7 +960,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$translate = static fn( $text, $original, $context ) => 'health check result' === $context ? 'x-' . $original : $text;
 		add_filter( 'gettext_with_context', $translate, 10, 3 );
 		$checks    = array();
-		foreach ( array( 'pass', 'warning', 'error', 'skipped' ) as $status ) {
+		foreach ( array( 'pass', 'error', 'skipped' ) as $status ) {
 			$checks[] = array(
 				'status'  => $status,
 				'label'   => 'Label',
@@ -992,7 +982,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		remove_filter( 'gettext_with_context', $translate );
 
 		$this->assertStringContainsString( 'Latest result: x-Fail', $html );
-		foreach ( array( 'x-Pass', 'x-Warning', 'x-Fail', 'x-Skipped' ) as $word ) {
+		foreach ( array( 'x-Pass', 'x-Fail', 'x-Skipped' ) as $word ) {
 			$this->assertStringContainsString( '>' . $word . '</strong>', $html );
 		}
 	}

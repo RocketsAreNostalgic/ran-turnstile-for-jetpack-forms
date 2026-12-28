@@ -37,7 +37,7 @@ Then try the plugin on a test site with Jetpack, using Cloudflare's test keys:
 
 ## Changelogs
 
-Release Please writes `CHANGELOG.md` from commit titles, for developers. People who use the plugin read the changelog in `readme.txt`, and we write that by hand. Nothing checks that it's there.
+Release Please writes `CHANGELOG.md` from commit titles, for developers. People who use the plugin read the changelog in `readme.txt`, and we write that by hand. On the release pull request, `Quality` fails if the first entry there isn't for the version being released. Nothing checks that the entry covers every change.
 
 Update the `readme.txt` entry in the same pull request as a change users will notice, under the next version number. If a later change raises that number, update the heading. Only the latest version is listed there, with a link to the full history.
 

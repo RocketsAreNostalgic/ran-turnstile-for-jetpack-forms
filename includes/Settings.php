@@ -65,7 +65,7 @@ final class Settings {
 	 * @param string $key Setting key.
 	 * @return mixed Saved or default value, or null if the key is unknown.
 	 */
-	public static function get( $key ): mixed {
+	private static function get( $key ): mixed {
 		$settings = self::get_all();
 
 		return $settings[ $key ] ?? null;
@@ -139,8 +139,8 @@ final class Settings {
 	 *
 	 * @return string Environment type, such as production or local.
 	 */
-	public static function get_environment_type(): string {
-		$environment = function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production';
+	private static function get_environment_type(): string {
+		$environment = wp_get_environment_type();
 
 		/**
 		 * Filters the environment type that decides whether always-pass test keys are blocked.

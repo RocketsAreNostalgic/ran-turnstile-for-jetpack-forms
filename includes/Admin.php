@@ -21,6 +21,9 @@ final class Admin {
 	/** Handle for the styles of the shared RAN page header. */
 	const SHELL_STYLE_HANDLE = 'ran-turnstile-for-jetpack-forms-admin-shell';
 
+	/** Handle for the styles that animate the shared header's tabs between pages. */
+	const SHELL_TRANSITIONS_STYLE_HANDLE = 'ran-turnstile-for-jetpack-forms-admin-shell-transitions';
+
 	/** Handle for the card styles, which come from WordPress. */
 	const UI_STYLE_HANDLE = 'ran-turnstile-for-jetpack-forms-ui';
 
@@ -34,7 +37,7 @@ final class Admin {
 	const HEALTH_SCRIPT_HANDLE = 'ran-turnstile-for-jetpack-forms-health';
 
 	/** Prefix for the last health check result, saved for each user. */
-	const HEALTH_TRANSIENT_PREFIX = 'ran_turnstile_for_jetpack_forms_health_';
+	private const HEALTH_TRANSIENT_PREFIX = 'ran_turnstile_for_jetpack_forms_health_';
 
 	/**
 	 * Register the admin hooks.
@@ -60,6 +63,7 @@ final class Admin {
 			'slug'        => self::PAGE_SLUG,
 			'title'       => __( 'RAN Turnstile for Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
 			'short_title' => __( 'Turnstile', 'ran-turnstile-for-jetpack-forms' ),
+			'menu_title'  => __( 'RAN Apps', 'ran-turnstile-for-jetpack-forms' ),
 			'capability'  => 'manage_options',
 			'callback'    => array( __CLASS__, 'render_page' ),
 			'parent'      => 'options-general.php',
@@ -192,6 +196,7 @@ final class Admin {
 		}
 
 		wp_enqueue_style( self::SHELL_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-admin-shell.css', array(), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
+		wp_enqueue_style( self::SHELL_TRANSITIONS_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-admin-shell-transitions.css', array( self::SHELL_STYLE_HANDLE ), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::UI_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-turnstile-ui.css', array(), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
 		wp_enqueue_style( self::ADMIN_STYLE_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/admin.css', array( self::SHELL_STYLE_HANDLE, self::UI_STYLE_HANDLE ), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
 
@@ -469,13 +474,12 @@ final class Admin {
 	/**
 	 * Get the translated word for a health check status.
 	 *
-	 * @param string $status One of pass, warning, error or skipped.
+	 * @param string $status One of pass, error or skipped.
 	 * @return string Word to show.
 	 */
 	private static function get_status_label( string $status ): string {
 		$labels = array(
 			'pass'    => _x( 'Pass', 'health check result', 'ran-turnstile-for-jetpack-forms' ),
-			'warning' => _x( 'Warning', 'health check result', 'ran-turnstile-for-jetpack-forms' ),
 			'skipped' => _x( 'Skipped', 'health check result', 'ran-turnstile-for-jetpack-forms' ),
 		);
 
