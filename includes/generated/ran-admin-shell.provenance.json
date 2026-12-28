@@ -1,13 +1,13 @@
 {
     "schema": 1,
     "package": "ran/admin-shell",
-    "version": "v2.5.0",
-    "reference": "ea0454435bd55cef132aa59678127724083c0534",
+    "version": "v2.5.2",
+    "reference": "a92e169862434ad1db17db6c68059569e98a03ad",
     "files": {
         "assets/ran-admin-shell-transitions.css": "sha256:a24b58fafcf88a4c0e8085780900422d712f6d82725d52cf162f7339c75931b1",
         "assets/ran-admin-shell.css": "sha256:f23e57cee63a88d0ec01fcf36db2e4508f48bf057e3c83b84ba2b3e2bca07455",
         "includes/generated/ran-admin-shell-footer.php": "sha256:1feef28defd8b46c396ce412f4aa5fae1e2374eb027748e3ec34d746fd4d4603",
-        "includes/generated/ran-admin-shell-menu.php": "sha256:969db6f74e9397d75c61e50c52dbba182ccc38f59addd79007bc87d08d88ef8c",
+        "includes/generated/ran-admin-shell-menu.php": "sha256:a71ef76b30e984c0a5fae935e8086f373ff4f99f69cdc13b18c36da6cf0d5b74",
         "includes/generated/ran-admin-shell.php": "sha256:55c21ea81961cf08a37f529090286c1f338e71403c8e380fb264486555609560"
     }
 }

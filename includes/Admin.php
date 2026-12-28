@@ -159,8 +159,8 @@ final class Admin {
 			$problem = __( 'Protection is on, but the site key is missing, so your forms refuse every message. Add the site key from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
 		} elseif ( '' === $secret_key ) {
 			$problem = __( 'Protection is on, but the secret key is missing, so your forms refuse every message. Add the secret key from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
-		} elseif ( Settings::is_production_environment() && ( Settings::is_test_key( $site_key ) || Settings::is_test_key( $secret_key ) ) ) {
-			$problem = __( 'Protection is on with Cloudflare’s test keys, but WordPress treats this as a live site. Test keys don’t work on a live site, and your forms may refuse every message. Replace them with your own keys from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
+		} elseif ( Settings::blocks_turnstile_test_keys() ) {
+			$problem = __( 'Protection is on, but at least one of your keys is a Cloudflare test key, and WordPress treats this as a live site. Test keys don’t work on a live site, so your forms refuse every message. Replace both keys with your own from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
 		} else {
 			return '';
 		}

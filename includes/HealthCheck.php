@@ -103,7 +103,7 @@ final class HealthCheck {
 		}
 
 		if ( Settings::blocks_turnstile_test_keys() ) {
-			$checks[] = self::row( 'error', __( 'Environment safety', 'ran-turnstile-for-jetpack-forms' ), __( 'Cloudflare always-pass test keys are blocked in a production environment.', 'ran-turnstile-for-jetpack-forms' ) );
+			$checks[] = self::row( 'error', __( 'Environment safety', 'ran-turnstile-for-jetpack-forms' ), __( 'At least one of your keys is a Cloudflare test key, and test keys don’t work on a live site. Replace both keys with your own.', 'ran-turnstile-for-jetpack-forms' ) );
 			return $checks;
 		}
 

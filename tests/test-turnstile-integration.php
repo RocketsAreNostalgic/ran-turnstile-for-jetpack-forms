@@ -221,6 +221,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** Without a token from Cloudflare's box the health check fails, and asks Cloudflare nothing. */
 	public function test_health_check_fails_without_a_token(): void {
 		update_option( Settings::OPTION_NAME, Settings::sanitize( array( 'turnstile_test_keys' => 'fail' ) ) );
+		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn(): string => 'local' );
 		$requests = 0;
 		add_filter(
 			'pre_http_request',
@@ -255,6 +256,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 				'turnstile_secret_key' => $secret_key,
 			)
 		);
+		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn(): string => 'local' );
 		add_filter( 'pre_http_request', static fn(): array => array( 'body' => '{"success":false}' ) );
 
 		$check = array_column( HealthCheck::run( $token )['checks'], null, 'label' )['Turnstile validation'];
@@ -392,10 +394,10 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 
 	/** The shared menu can move the page, so its styles load wherever it is. */
 	public function test_page_works_wherever_the_menu_puts_it(): void {
-		unset( $GLOBALS['ran_apps_menu'] );
+		unset( $GLOBALS['ran_rocketsarenostalgic_apps_menu'] );
 		Admin::add_page();
-		$page = $GLOBALS['ran_apps_menu']['pages'][ Admin::PAGE_SLUG ];
-		unset( $GLOBALS['ran_apps_menu'] );
+		$page = $GLOBALS['ran_rocketsarenostalgic_apps_menu']['pages'][ Admin::PAGE_SLUG ];
+		unset( $GLOBALS['ran_rocketsarenostalgic_apps_menu'] );
 		$this->assertSame( array( 'options-general.php', 'manage_options' ), array( $page['parent'], $page['capability'] ) );
 		$this->assertSame( 'RAN Apps', $page['menu_title'] );
 
@@ -714,6 +716,31 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		);
 	}
 
+	/** A visitor waits 5 seconds at most, and the secret key only goes to Cloudflare's own address. */
+	public function test_check_is_short_and_does_not_follow_redirects(): void {
+		$this->configure_enabled_plugin();
+		$sent = array();
+		add_filter(
+			'pre_http_request',
+			static function ( $preempt, $args ) use ( &$sent ) {
+				unset( $preempt );
+				$sent = $args;
+				return array(
+					'headers'  => array( 'location' => 'https://example.com/' ),
+					'body'     => '',
+					'response' => array( 'code' => 307 ),
+					'cookies'  => array(),
+				);
+			},
+			10,
+			2
+		);
+
+		$this->assertWPError( Turnstile::verify_token( 'token' ) );
+		$this->assertSame( 5, $sent['timeout'] );
+		$this->assertSame( 0, $sent['redirection'] );
+	}
+
 	/** Failed verification returns a visitor-safe WP_Error. */
 	public function test_validation_failure_returns_wp_error(): void {
 		$this->configure_enabled_plugin();
@@ -844,20 +871,67 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'name="' . Turnstile::CONFLICT_FIELD . '"', $updated );
 	}
 
-	/** Always-pass keys are unavailable in production. */
-	public function test_production_environment_blocks_always_pass_keys(): void {
+	/**
+	 * A live site refuses every message if either key is a test key. Other sites can use test keys.
+	 *
+	 * @dataProvider provide_test_keys
+	 *
+	 * @param string $site_key    Saved site key.
+	 * @param string $secret_key  Saved secret key.
+	 * @param string $environment Environment type.
+	 * @param bool   $refused     Whether the keys are refused.
+	 */
+	public function test_live_site_refuses_any_test_key( string $site_key, string $secret_key, string $environment, bool $refused ): void {
 		update_option(
 			Settings::OPTION_NAME,
 			array(
 				'turnstile_enabled'    => 1,
-				'turnstile_site_key'   => Settings::TURNSTILE_TEST_SITE_KEY,
-				'turnstile_secret_key' => Settings::TURNSTILE_TEST_SECRET_KEY,
+				'turnstile_site_key'   => $site_key,
+				'turnstile_secret_key' => $secret_key,
 			)
 		);
-		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn() => 'production' );
+		add_filter( 'ran_turnstile_for_jetpack_forms_environment_type', static fn(): string => $environment );
+		$this->prepare_submission( '101', 'f0a1', 'token' );
+		$sent = null;
+		$this->mock_cloudflare_success( $sent );
 
-		$this->assertTrue( Settings::blocks_turnstile_test_keys() );
-		$this->assertFalse( Settings::can_use_turnstile() );
+		$has_widget = str_contains( Turnstile::append_widget( $this->form_html() ), 'class="cf-turnstile"' );
+		$result     = Turnstile::validate_submission( false, array() );
+		$checks     = array_column( HealthCheck::run( 'token' )['checks'], 'status', 'label' );
+
+		$this->assertSame( ! $refused, $has_widget );
+		$this->assertSame( $refused ? 'error' : 'pass', $checks['Jetpack Forms coverage'] );
+
+		if ( $refused ) {
+			$this->assertWPError( $result );
+			$this->assertSame( 'ran_turnstile_for_jetpack_forms_misconfigured', $result->get_error_code() );
+			$this->assertSame( 'error', $checks['Environment safety'] );
+			$this->assertNull( $sent, 'Cloudflare must not be asked.' );
+		} else {
+			$this->assertFalse( $result );
+			$this->assertArrayNotHasKey( 'Environment safety', $checks );
+		}
+	}
+
+	/**
+	 * Test keys on their own and together, on a live site and a development site.
+	 *
+	 * @return array<string,array{string,string,string,bool}> Site key, secret key, environment type and whether they're refused.
+	 */
+	public static function provide_test_keys(): array {
+		$site_key   = '0x4AAAAAAAexample';
+		$secret_key = '0x4AAAAAAAexamplesecret';
+
+		return array(
+			'test site key, live site'          => array( Settings::TURNSTILE_TEST_SITE_KEY, $secret_key, 'production', true ),
+			'test secret key, live site'        => array( $site_key, Settings::TURNSTILE_TEST_SECRET_KEY, 'production', true ),
+			'always-pass pair, live site'       => array( Settings::TURNSTILE_TEST_SITE_KEY, Settings::TURNSTILE_TEST_SECRET_KEY, 'production', true ),
+			'always-fail pair, live site'       => array( Settings::TURNSTILE_FAIL_TEST_SITE_KEY, Settings::TURNSTILE_FAIL_TEST_SECRET_KEY, 'production', true ),
+			'own keys, live site'               => array( $site_key, $secret_key, 'production', false ),
+			'test site key, development site'   => array( Settings::TURNSTILE_TEST_SITE_KEY, $secret_key, 'local', false ),
+			'test secret key, development site' => array( $site_key, Settings::TURNSTILE_TEST_SECRET_KEY, 'local', false ),
+			'always-pass pair, development'     => array( Settings::TURNSTILE_TEST_SITE_KEY, Settings::TURNSTILE_TEST_SECRET_KEY, 'local', false ),
+		);
 	}
 
 	/**
@@ -916,7 +990,8 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 			'no secret key'            => array( 'site-key', '', 'local', 'the secret key is missing' ),
 			'always pass, live site'   => array( Settings::TURNSTILE_TEST_SITE_KEY, Settings::TURNSTILE_TEST_SECRET_KEY, 'production', 'treats this as a live site' ),
 			'always fail, live site'   => array( Settings::TURNSTILE_FAIL_TEST_SITE_KEY, Settings::TURNSTILE_FAIL_TEST_SECRET_KEY, 'production', 'treats this as a live site' ),
-			'one test key, live site'  => array( '0x4AAAAAAAexample', Settings::TURNSTILE_TEST_SECRET_KEY, 'production', 'treats this as a live site' ),
+			'test site key, live site' => array( Settings::TURNSTILE_TEST_SITE_KEY, '0x4AAAAAAAexamplesecret', 'production', 'treats this as a live site' ),
+			'test secret key, live'    => array( '0x4AAAAAAAexample', Settings::TURNSTILE_TEST_SECRET_KEY, 'production', 'so your forms refuse every message' ),
 			'always pass, development' => array( Settings::TURNSTILE_TEST_SITE_KEY, Settings::TURNSTILE_TEST_SECRET_KEY, 'local', '' ),
 			'real keys, live site'     => array( '0x4AAAAAAAexample', '0x4AAAAAAAexamplesecret', 'production', '' ),
 		);

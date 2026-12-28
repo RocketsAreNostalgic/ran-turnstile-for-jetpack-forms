@@ -58,7 +58,7 @@ These are used instead of any keys saved in the settings, including Cloudflare's
 
 On the **Settings** tab, open **Local testing keys** and choose **Set up always pass** or **Set up always fail**. Each one turns on protection and replaces your saved keys with a pair of Cloudflare's test keys. One pair lets every message through, and the other refuses them all, so you can check what visitors see.
 
-The buttons aren't there on a live site, where either pair would make your forms refuse every message. WordPress treats every site as live unless `WP_ENVIRONMENT_TYPE` says otherwise, so set it to `local`, `development` or `staging` first.
+The buttons aren't there on a live site, where even one test key makes your forms refuse every message. WordPress treats every site as live unless `WP_ENVIRONMENT_TYPE` says otherwise, so set it to `local`, `development` or `staging` first.
 
 ### Leave a form out
 
@@ -112,4 +112,4 @@ You're responsible for your own Cloudflare and Jetpack accounts, and for telling
 
 ## License
 
-Licensed under [GPL-2.0-or-later](LICENSE). The license doesn't cover the Rockets Are Nostalgic™ name and logos, which are our trademarks. This project is independent, and isn't affiliated with or endorsed by WordPress, Cloudflare or Automattic.
+Licensed under [GPL-2.0-or-later](LICENSE), including the images. Rockets Are Nostalgic™ and our logos are our trademarks, and the license doesn't give permission to use them as your own brand. This project is independent, and isn't affiliated with or endorsed by WordPress, Cloudflare or Automattic.

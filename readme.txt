@@ -38,7 +38,7 @@ You turn protection on for the whole site, and that's usually all there is to do
 
 * show the Turnstile box on every form all the time, if you'd like visitors to see that it's protected.
 * run a health check, which tests your keys with Cloudflare without sending a message.
-* use Cloudflare's test keys while you build a site. The plugin gives you a pair that lets everything through, and won't use that pair on a live site.
+* use Cloudflare's test keys while you build a site. The plugin gives you a pair that lets everything through, and won't use any test key on a live site.
 
 = What you need =
 
@@ -98,7 +98,7 @@ They're removed, on every site if you use a network. Keys in `wp-config.php` sta
 
 == External services ==
 
-This plugin uses Cloudflare Turnstile to check whether a visitor is likely to be a person.
+This plugin uses Cloudflare Turnstile to check whether a visitor is likely to be a person. You need a free Cloudflare account. All of this goes to `challenges.cloudflare.com`:
 
 * **When a page shows a protected form,** the visitor's browser loads Turnstile from Cloudflare.
 * **When they send the form,** your site sends Cloudflare your secret key and the result of that check. The plugin doesn't send Cloudflare what they wrote, or their IP address.
@@ -127,6 +127,8 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * With Jetpack 15.3 or older, choosing "Check for spam" no longer moves good messages to spam.
 * If a message is refused, the form now says so when the page reloads too, such as when it sends people to another page or JavaScript is off. This needs Jetpack 15.0 or newer, or 14.2 or older.
 * If protection is on but can't work, because a key is missing or a live site uses Cloudflare's test keys, a warning in your WordPress admin now says what's wrong.
+* On a live site, the plugin now refuses all of Cloudflare's test keys, even if only one of your two keys is a test key.
+* If Cloudflare is slow, the form now waits up to 5 seconds for the check instead of 10.
 * The plugin no longer sends visitors' IP addresses to Cloudflare.
 * If a developer leaves a form out with a filter, the plugin now uses Jetpack's own record of which form was sent. The filter also gets the right post for every form in it, so leaving out a post by its `post_id` now leaves out all its forms, not just the first.
 * After you run the health check, the page now shows you the result.
