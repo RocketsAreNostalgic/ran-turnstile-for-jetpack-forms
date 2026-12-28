@@ -205,7 +205,8 @@ final class Turnstile {
 	 * Ask Cloudflare whether a token is valid.
 	 *
 	 * This sends the secret key and the token. It doesn't send the visitor's IP address,
-	 * which is optional, and which would be wrong on a site behind a proxy.
+	 * which is optional, and which would be wrong on a site behind a proxy. It doesn't
+	 * follow redirects, because it carries the secret key.
 	 *
 	 * @param string $token Turnstile response token.
 	 * @return true|\WP_Error True if Cloudflare accepts it, or an error with a message for the visitor.
@@ -220,12 +221,13 @@ final class Turnstile {
 		$response = wp_remote_post(
 			self::SITEVERIFY_URL,
 			array(
-				'headers' => array( 'Accept' => 'application/json' ),
-				'body'    => array(
+				'headers'     => array( 'Accept' => 'application/json' ),
+				'body'        => array(
 					'secret'   => $secret,
 					'response' => $token,
 				),
-				'timeout' => 10,
+				'timeout'     => 5,
+				'redirection' => 0,
 			)
 		);
 

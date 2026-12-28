@@ -79,7 +79,7 @@ msgid "Protection is on, but the secret key is missing, so your forms refuse eve
 msgstr ""
 
 #: includes/Admin.php:163
-msgid "Protection is on with Cloudflare’s test keys, but WordPress treats this as a live site. Test keys don’t work on a live site, and your forms may refuse every message. Replace them with your own keys from Cloudflare, or turn protection off."
+msgid "Protection is on, but at least one of your keys is a Cloudflare test key, and WordPress treats this as a live site. Test keys don’t work on a live site, so your forms refuse every message. Replace both keys with your own from Cloudflare, or turn protection off."
 msgstr ""
 
 #: includes/Admin.php:169
@@ -342,7 +342,7 @@ msgid "Environment safety"
 msgstr ""
 
 #: includes/HealthCheck.php:106
-msgid "Cloudflare always-pass test keys are blocked in a production environment."
+msgid "At least one of your keys is a Cloudflare test key, and test keys don’t work on a live site. Replace both keys with your own."
 msgstr ""
 
 #: includes/HealthCheck.php:115
@@ -373,22 +373,22 @@ msgstr ""
 msgid "Verification is not configured correctly. Please contact the site administrator."
 msgstr ""
 
-#: includes/Turnstile.php:217
+#: includes/Turnstile.php:218
 msgid "Verification is required. Please try again."
 msgstr ""
 
-#: includes/Turnstile.php:233
+#: includes/Turnstile.php:235
 msgid "Verification could not be completed. Please try again."
 msgstr ""
 
-#: includes/Turnstile.php:242
+#: includes/Turnstile.php:244
 msgid "Verification failed. Please try again."
 msgstr ""
 
-#: includes/Turnstile.php:410
+#: includes/Turnstile.php:412
 msgid "Your message wasn’t sent."
 msgstr ""
 
-#: includes/Turnstile.php:412
+#: includes/Turnstile.php:414
 msgid "This form needs JavaScript. Turn it on in your browser, then send your message again."
 msgstr ""

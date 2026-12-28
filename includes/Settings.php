@@ -143,9 +143,9 @@ final class Settings {
 		$environment = wp_get_environment_type();
 
 		/**
-		 * Filters the environment type that decides whether always-pass test keys are blocked.
+		 * Filters the environment type that decides whether Cloudflare's test keys are refused.
 		 *
-		 * @param string $environment Environment type. Only production blocks the keys.
+		 * @param string $environment Environment type. Only production refuses the keys.
 		 */
 		return (string) apply_filters( 'ran_turnstile_for_jetpack_forms_environment_type', $environment );
 	}
@@ -212,12 +212,12 @@ final class Settings {
 	}
 
 	/**
-	 * Check whether the always-pass keys must be refused, because they'd let every bot through a live site.
+	 * Check whether the keys must be refused, because protection can't work on a live site with a test key.
 	 *
-	 * @return bool True if a live site uses the always-pass pair.
+	 * @return bool True if either key on a live site is a test key.
 	 */
 	public static function blocks_turnstile_test_keys(): bool {
-		return self::is_production_environment() && self::is_turnstile_test_key_pair();
+		return self::is_production_environment() && ( self::is_test_key( self::get_turnstile_site_key() ) || self::is_test_key( self::get_turnstile_secret_key() ) );
 	}
 
 	/**
