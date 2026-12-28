@@ -2,8 +2,9 @@
  * Builds `assets/ran-collapsible-card.js` from `src/`, with the collapsible card from
  * `@wordpress/ui` inside it, and lists the licenses of the packages it contains.
  *
- * React comes from WordPress. The file makes its own `react/jsx-runtime`, because
- * WordPress 6.5 doesn't have one.
+ * React, `@wordpress/compose` and `@wordpress/primitives` come from WordPress, so the page
+ * has to load `wp-element`, `wp-compose` and `wp-primitives` first. The file makes its own
+ * `react/jsx-runtime`, because WordPress 6.5 doesn't have one.
  *
  * With `--check`, compares the files with a fresh build and writes nothing.
  */
@@ -22,7 +23,9 @@ const maximumBytes = 150_000;
 const hostModules = {
 	react: 'module.exports = window.React;',
 	'react-dom': 'module.exports = window.ReactDOM;',
+	'@wordpress/compose': 'module.exports = window.wp.compose;',
 	'@wordpress/element': 'module.exports = window.wp.element;',
+	'@wordpress/primitives': 'module.exports = window.wp.primitives;',
 	'react/jsx-runtime': `
 		const { createElement, Fragment } = window.React;
 		const withKey = ( props, key ) => key === undefined ? props : { ...props, key };
@@ -32,7 +35,7 @@ const hostModules = {
 };
 
 /**
- * Point React's modules at the copies WordPress loads.
+ * Point the modules WordPress provides at the copies it loads.
  *
  * @param {import('esbuild').PluginBuild} pluginBuild Current build.
  * @return {void}

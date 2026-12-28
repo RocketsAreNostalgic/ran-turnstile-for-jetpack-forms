@@ -101,8 +101,8 @@ while IFS= read -r release_path || [ -n "$release_path" ]; do
 	esac
 done < release-contents.txt
 
-# Only the build:ui check reads this file.
-rm "$stage/$slug/assets/ran-turnstile-ui.json"
+# Records of how files were built. Only the checks in the repository read them.
+rm "$stage/$slug/assets/ran-turnstile-ui.json" "$stage/$slug/includes/generated/ran-admin-shell.provenance.json"
 
 if find "$stage/$slug" \( -type l -o -name '.*' \) -print -quit | grep -q .; then
 	echo 'Release archive staging area contains an unsafe path.' >&2
@@ -120,8 +120,7 @@ for shell_path in \
 	"$slug/assets/ran-admin-shell.css" \
 	"$slug/includes/generated/ran-admin-shell.php" \
 	"$slug/includes/generated/ran-admin-shell-footer.php" \
-	"$slug/includes/generated/ran-admin-shell-menu.php" \
-	"$slug/includes/generated/ran-admin-shell.provenance.json"
+	"$slug/includes/generated/ran-admin-shell-menu.php"
 do
 	if ! grep -Fxq "$shell_path" "$expected"; then
 		echo "Release archive is missing synchronized admin-shell resource: $shell_path" >&2
@@ -160,7 +159,7 @@ if ! cmp -s "$expected" "$actual"; then
 	exit 1
 fi
 
-if unzip -Z1 "$archive" | grep -Eq "^$slug/(vendor|tests|scripts|\.git|\.github|\.dex|dist|wordpress-org)(/|$)"; then
+if unzip -Z1 "$archive" | grep -E "^$slug/((vendor|tests|scripts|\.git|\.github|\.dex|dist|wordpress-org)(/|$)|.*\.(md|json)$)" >&2; then
 	echo 'The release archive contains development-only files.' >&2
 	exit 1
 fi

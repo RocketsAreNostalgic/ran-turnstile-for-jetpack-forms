@@ -1,6 +1,4 @@
-CHANGELOG.md
 LICENSE
-README.md
 assets/
 includes/
 languages/

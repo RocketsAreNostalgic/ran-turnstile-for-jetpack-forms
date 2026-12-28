@@ -45,6 +45,7 @@ final class Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'render_protection_notice' ) );
 		add_action( 'admin_post_ran_turnstile_for_jetpack_forms_run_health_check', array( __CLASS__, 'run_health_check' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_FILE ), array( __CLASS__, 'plugin_action_links' ) );
 	}
@@ -105,6 +106,69 @@ final class Admin {
 	}
 
 	/**
+	 * Warn administrators while protection is on but can't work, until it's fixed.
+	 *
+	 * This shows on the settings page, the Dashboard, the Plugins page, and lists of posts and pages.
+	 *
+	 * @return void
+	 */
+	public static function render_protection_notice(): void {
+		$screen  = get_current_screen();
+		$base    = $screen ? $screen->base : '';
+		$on_page = str_ends_with( $base, '_page_' . self::PAGE_SLUG );
+
+		if ( ! current_user_can( 'manage_options' ) || ( ! $on_page && ! in_array( $base, array( 'dashboard', 'plugins', 'edit' ), true ) ) ) {
+			return;
+		}
+
+		$problem = self::get_protection_problem();
+
+		if ( '' === $problem ) {
+			return;
+		}
+
+		$message = '<strong>' . esc_html__( 'RAN Turnstile for Jetpack Forms:', 'ran-turnstile-for-jetpack-forms' ) . '</strong> ' . esc_html( $problem );
+
+		if ( ! $on_page || 'settings' !== self::get_active_tab() ) {
+			$message .= sprintf( ' <a href="%s">%s</a>', esc_url( add_query_arg( 'tab', 'settings', admin_url( 'admin.php?page=' . self::PAGE_SLUG ) ) ), esc_html__( 'Open the Turnstile settings', 'ran-turnstile-for-jetpack-forms' ) );
+		}
+
+		wp_admin_notice( $message, array( 'type' => 'error' ) );
+	}
+
+	/**
+	 * Say why protection can't work with the current keys, and what to do.
+	 *
+	 * @return string Translated text, or an empty string if protection is off or nothing is wrong.
+	 */
+	private static function get_protection_problem(): string {
+		if ( ! Settings::is_turnstile_enabled() ) {
+			return '';
+		}
+
+		$site_key   = Settings::get_turnstile_site_key();
+		$secret_key = Settings::get_turnstile_secret_key();
+
+		if ( '' === $site_key && '' === $secret_key ) {
+			$problem = __( 'Protection is on, but the site key and secret key are missing, so your forms refuse every message. Add both keys from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
+		} elseif ( '' === $site_key ) {
+			$problem = __( 'Protection is on, but the site key is missing, so your forms refuse every message. Add the site key from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
+		} elseif ( '' === $secret_key ) {
+			$problem = __( 'Protection is on, but the secret key is missing, so your forms refuse every message. Add the secret key from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
+		} elseif ( Settings::is_production_environment() && ( Settings::is_test_key( $site_key ) || Settings::is_test_key( $secret_key ) ) ) {
+			$problem = __( 'Protection is on with Cloudflare’s test keys, but WordPress treats this as a live site. Test keys don’t work on a live site, and your forms may refuse every message. Replace them with your own keys from Cloudflare, or turn protection off.', 'ran-turnstile-for-jetpack-forms' );
+		} else {
+			return '';
+		}
+
+		if ( defined( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SITE_KEY' ) || defined( 'RAN_TURNSTILE_FOR_JETPACK_FORMS_SECRET_KEY' ) ) {
+			$problem .= ' ' . __( 'This site has keys in wp-config.php, so check them there first.', 'ran-turnstile-for-jetpack-forms' );
+		}
+
+		return $problem;
+	}
+
+	/**
 	 * Get the selected tab, falling back to Overview for anything unknown.
 	 *
 	 * @return string Either overview or settings.
@@ -136,7 +200,7 @@ final class Admin {
 		}
 
 		wp_enqueue_style( self::CARD_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.css', array(), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION );
-		wp_enqueue_script( self::CARD_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.js', array( 'wp-element' ), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION, true );
+		wp_enqueue_script( self::CARD_HANDLE, RAN_TURNSTILE_FOR_JETPACK_FORMS_PLUGIN_URL . 'assets/ran-collapsible-card.js', array( 'wp-compose', 'wp-element', 'wp-primitives' ), RAN_TURNSTILE_FOR_JETPACK_FORMS_VERSION, true );
 
 		if ( ! Settings::can_use_turnstile() ) {
 			return;
@@ -322,7 +386,7 @@ final class Admin {
 	 */
 	public static function run_health_check(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to run this health check.', 'ran-turnstile-for-jetpack-forms' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to run this health check.', 'ran-turnstile-for-jetpack-forms' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( 'ran_turnstile_for_jetpack_forms_run_health_check' );
@@ -402,6 +466,22 @@ final class Admin {
 	}
 
 	/**
+	 * Get the translated word for a health check status.
+	 *
+	 * @param string $status One of pass, warning, error or skipped.
+	 * @return string Word to show.
+	 */
+	private static function get_status_label( string $status ): string {
+		$labels = array(
+			'pass'    => _x( 'Pass', 'health check result', 'ran-turnstile-for-jetpack-forms' ),
+			'warning' => _x( 'Warning', 'health check result', 'ran-turnstile-for-jetpack-forms' ),
+			'skipped' => _x( 'Skipped', 'health check result', 'ran-turnstile-for-jetpack-forms' ),
+		);
+
+		return $labels[ $status ] ?? _x( 'Fail', 'health check result', 'ran-turnstile-for-jetpack-forms' );
+	}
+
+	/**
 	 * Show the last health check result, or nothing if there isn't one.
 	 *
 	 * @param array<string,mixed>|false $health Saved result.
@@ -413,14 +493,14 @@ final class Admin {
 		}
 		?>
 		<?php /* translators: %s: health-check status. */ ?>
-		<h3><?php echo esc_html( sprintf( __( 'Latest result: %s', 'ran-turnstile-for-jetpack-forms' ), ucfirst( (string) $health['overall'] ) ) ); ?></h3>
+		<h3><?php echo esc_html( sprintf( __( 'Latest result: %s', 'ran-turnstile-for-jetpack-forms' ), self::get_status_label( (string) $health['overall'] ) ) ); ?></h3>
 		<table class="widefat striped">
 			<thead><tr><th scope="col"><?php esc_html_e( 'Check', 'ran-turnstile-for-jetpack-forms' ); ?></th><th scope="col"><?php esc_html_e( 'Status', 'ran-turnstile-for-jetpack-forms' ); ?></th><th scope="col"><?php esc_html_e( 'Detail', 'ran-turnstile-for-jetpack-forms' ); ?></th></tr></thead>
 			<tbody>
 			<?php foreach ( $health['checks'] as $check ) : ?>
 				<tr>
 					<td><?php echo esc_html( $check['label'] ); ?></td>
-					<td><strong class="<?php echo esc_attr( 'ran-turnstile-status-' . sanitize_html_class( $check['status'] ) ); ?>"><?php echo esc_html( 'error' === $check['status'] ? __( 'FAIL', 'ran-turnstile-for-jetpack-forms' ) : strtoupper( $check['status'] ) ); ?></strong></td>
+					<td><strong class="<?php echo esc_attr( 'ran-turnstile-status-' . sanitize_html_class( $check['status'] ) ); ?>"><?php echo esc_html( self::get_status_label( $check['status'] ) ); ?></strong></td>
 					<td><?php echo esc_html( $check['message'] ); ?></td>
 				</tr>
 			<?php endforeach; ?>

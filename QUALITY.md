@@ -29,9 +29,11 @@ sh scripts/build-release.sh
 
 - `composer check` covers the shared page header, coding standards, PHP syntax, and PHPStan at level 5. It also tests the checks themselves, such as that every PHP file is included.
 - `pnpm check` covers JavaScript, styles, formatting and the release workflows, and that the card styles and the built collapsible card are up to date. It also fails if one of the Cloudflare addresses accepted for Plugin Check changes.
+- `pnpm run build:card` builds the collapsible card on the Settings tab. It turns `src/ran-collapsible-card.js` into `assets/ran-collapsible-card.js`, and lists the licenses of the packages inside it in `assets/ran-collapsible-card.licenses.txt`. Run it after changing the source or updating `@wordpress/ui`, and commit both files.
+- The card uses WordPress's own React, `wp-compose` and `wp-primitives`, so the plugin doesn't ship second copies of code WordPress already has. It hardly makes the file smaller: 63,364 bytes instead of 63,524, because the card needs only one small function from `wp-compose` and the `SVG` and `Path` components from `wp-primitives`. Nearly all the rest is `@wordpress/ui` and the packages it needs, and WordPress 6.5 doesn't provide those. A new version of `@wordpress/ui` can only use what WordPress 6.5 has in these three scripts, so check the card there after an update.
 - Nothing tests the collapsible card's script automatically. After changing or rebuilding it, open **Local testing keys** in a browser, and check that the keys are there and **Set up always pass** still works.
 - `node scripts/make-pot.mjs` updates the translation template. CI fails if it's out of date, and it records line numbers, so run it after any PHP change and commit the result.
-- `sh scripts/build-release.sh` builds the plugin ZIP in `dist/` and checks its contents and version. It won't replace a ZIP that's already there.
+- `sh scripts/build-release.sh` builds the plugin ZIP in `dist/` and checks its contents and version. It fails if the ZIP has a Markdown or JSON file in it, because WordPress uses neither. It won't replace a ZIP that's already there.
 
 `composer standards:fix` fixes most PHP formatting problems for you.
 

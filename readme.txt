@@ -22,7 +22,7 @@ RAN Turnstile for Jetpack Forms puts Cloudflare Turnstile in front of every Jetp
 
 Suppose someone fills in your booking inquiry form. Turnstile checks their browser in the background, and they press Send as usual. If Cloudflare isn't sure about them, a box to tick appears at the bottom of the form. There are no pictures to pick out or letters to read.
 
-If the check fails, the message isn't sent, and they're usually asked to try again.
+If the check fails, the message isn't sent, and the form asks them to try again.
 
 = What stays the same =
 
@@ -51,7 +51,7 @@ This plugin only covers Jetpack forms. If you want Turnstile on your login page,
 1. Install and activate Jetpack, and turn on its forms.
 2. In **Plugins → Add Plugin**, search for "RAN Turnstile for Jetpack Forms", then install and activate it.
 3. In your Cloudflare account, open **Turnstile** and add your site. Cloudflare gives you a site key and a secret key.
-4. In WordPress, open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you have that menu. Go to the plugin's own **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there.
+4. In WordPress, open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you have that menu. Go to the plugin's own **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there. If that happens, a warning in your WordPress admin says which key is missing.
 5. Run the health check, then send yourself a message from a form on your site. Jetpack's form preview skips the check, so it won't tell you if this is working.
 
 == Frequently Asked Questions ==
@@ -74,9 +74,11 @@ Use one or the other. If this plugin finds another Turnstile box on a form, it d
 
 = What happens if Cloudflare can't be reached? =
 
-The message isn't sent, and the visitor is usually asked to try again. They may not see that if your form sends people to another page afterwards.
+The message isn't sent, and the form asks the visitor to try again.
 
-Visitors with JavaScript turned off can't send the form either, and they may not see a message explaining why. It's worth putting an email address or phone number on your contact page.
+Visitors with JavaScript turned off can't send the form either. The form tells them it needs JavaScript. It's worth putting an email address or phone number on your contact page.
+
+With Jetpack 14.3 to 14.9, those explanations don't appear if the page reloads when the form is sent, such as when JavaScript is off or the form sends people to another page. Update Jetpack to show them.
 
 = Does it work with RAN EmailOctopus for Jetpack Forms? =
 
@@ -99,8 +101,8 @@ They're removed, on every site if you use a network. Keys in `wp-config.php` sta
 This plugin uses Cloudflare Turnstile to check whether a visitor is likely to be a person.
 
 * **When a page shows a protected form,** the visitor's browser loads Turnstile from Cloudflare.
-* **When they send the form,** your site sends Cloudflare your secret key, the result of that check and, if it's available, the visitor's IP address. The plugin doesn't send Cloudflare what they wrote.
-* **When you open the plugin's settings with protection on,** your own browser loads Turnstile too, ready for the health check. Running the check sends Cloudflare the same details for you.
+* **When they send the form,** your site sends Cloudflare your secret key and the result of that check. The plugin doesn't send Cloudflare what they wrote, or their IP address.
+* **When you open the plugin's settings with protection on,** your own browser loads Turnstile too, ready for the health check. Running the check sends Cloudflare your secret key and the result.
 
 You may need to mention this in your privacy policy. See Cloudflare's [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/) and [Terms](https://www.cloudflare.com/website-terms/).
 
@@ -123,7 +125,12 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 = 0.5.0 =
 * Deleting the plugin now removes its settings and saved keys, on every site if you use a network. Keys in `wp-config.php` stay.
 * With Jetpack 15.3 or older, choosing "Check for spam" no longer moves good messages to spam.
+* If a message is refused, the form now says so when the page reloads too, such as when it sends people to another page or JavaScript is off. This needs Jetpack 15.0 or newer, or 14.2 or older.
+* If protection is on but can't work, because a key is missing or a live site uses Cloudflare's test keys, a warning in your WordPress admin now says what's wrong.
+* The plugin no longer sends visitors' IP addresses to Cloudflare.
+* If a developer leaves a form out with a filter, the plugin now uses Jetpack's own record of which form was sent. The filter also gets the right post for every form in it, so leaving out a post by its `post_id` now leaves out all its forms, not just the first.
 * After you run the health check, the page now shows you the result.
+* The health check now tells you if Jetpack's forms are turned off, and its results can be translated.
 * The plugin has a new logo, and its settings page has a new header and colors.
 * In high contrast mode, the settings page now shows which tab you're on.
 * If you can open settings for more than one of our plugins, they're now together under RAN Apps in the sidebar.

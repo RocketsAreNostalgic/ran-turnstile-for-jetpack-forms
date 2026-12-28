@@ -7,6 +7,8 @@
 
 namespace RAN\TurnstileForJetpackForms;
 
+use Automattic\Jetpack\Forms\ContactForm\Contact_Form;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -29,6 +31,13 @@ final class Turnstile {
 
 	/** Posted when another Turnstile widget already occupies the form. */
 	const CONFLICT_FIELD = 'ran-turnstile-for-jetpack-forms-conflict';
+
+	/**
+	 * Why this request's message was refused, for its form to show if the page reloads.
+	 *
+	 * @var array{form_hash: string, message: string}|null
+	 */
+	private static ?array $refusal = null;
 
 	/**
 	 * Register the form hooks.
@@ -83,6 +92,8 @@ final class Turnstile {
 			return $form_html;
 		}
 
+		$form_html = self::add_refusal( $form_html, $context['form_hash'] );
+
 		if ( self::has_class( $form_html, 'ran-turnstile-for-jetpack-forms' ) ) {
 			if ( Settings::can_use_turnstile() ) {
 				self::enqueue_script();
@@ -125,6 +136,9 @@ final class Turnstile {
 	 * A message is refused if its token is missing or fails, or if Cloudflare can't be
 	 * reached. An earlier spam result or error is passed on without a check.
 	 *
+	 * Jetpack only passes the error on when it sends the form without reloading the
+	 * page, so the message is also kept for the form that a reload shows.
+	 *
 	 * There are no native types, because another plugin's filter could return something else.
 	 *
 	 * @param bool|\WP_Error      $is_spam        Result from earlier filters.
@@ -154,6 +168,26 @@ final class Turnstile {
 			return $is_spam;
 		}
 
+		$result = self::check_submission();
+
+		if ( is_wp_error( $result ) ) {
+			self::$refusal = array(
+				'form_hash' => $context['form_hash'],
+				'message'   => $result->get_error_message(),
+			);
+
+			return $result;
+		}
+
+		return $is_spam;
+	}
+
+	/**
+	 * Check the message being sent, once it's known that its form is protected.
+	 *
+	 * @return true|\WP_Error True if it can go ahead, or an error with a message for the visitor.
+	 */
+	private static function check_submission(): bool|\WP_Error {
 		if ( isset( $_POST[ self::CONFLICT_FIELD ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only collision marker; removing it does not bypass token validation.
 			return new \WP_Error( 'ran_turnstile_for_jetpack_forms_conflict', __( 'This form has more than one Turnstile integration configured. Please contact the site administrator.', 'ran-turnstile-for-jetpack-forms' ) );
 		}
@@ -164,15 +198,14 @@ final class Turnstile {
 
 		$token = isset( $_POST[ self::RESPONSE_FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::RESPONSE_FIELD ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Jetpack owns submission validation; this filter only reads the Turnstile response.
 
-		$result = self::verify_token( $token );
-
-		return is_wp_error( $result ) ? $result : $is_spam;
+		return self::verify_token( $token );
 	}
 
 	/**
 	 * Ask Cloudflare whether a token is valid.
 	 *
-	 * This sends the secret key, the token and, if it's known, the visitor's IP address.
+	 * This sends the secret key and the token. It doesn't send the visitor's IP address,
+	 * which is optional, and which would be wrong on a site behind a proxy.
 	 *
 	 * @param string $token Turnstile response token.
 	 * @return true|\WP_Error True if Cloudflare accepts it, or an error with a message for the visitor.
@@ -184,21 +217,14 @@ final class Turnstile {
 			return new \WP_Error( 'ran_turnstile_for_jetpack_forms_missing', __( 'Verification is required. Please try again.', 'ran-turnstile-for-jetpack-forms' ) );
 		}
 
-		$payload   = array(
-			'secret'   => $secret,
-			'response' => $token,
-		);
-		$remote_ip = self::get_remote_ip();
-
-		if ( '' !== $remote_ip ) {
-			$payload['remoteip'] = $remote_ip;
-		}
-
 		$response = wp_remote_post(
 			self::SITEVERIFY_URL,
 			array(
 				'headers' => array( 'Accept' => 'application/json' ),
-				'body'    => $payload,
+				'body'    => array(
+					'secret'   => $secret,
+					'response' => $token,
+				),
 				'timeout' => 10,
 			)
 		);
@@ -284,7 +310,7 @@ final class Turnstile {
 			'phase'     => $phase,
 			'form_id'   => $form_id,
 			'form_hash' => $form_hash,
-			'post_id'   => ctype_digit( $form_id ) ? absint( $form_id ) : 0,
+			'post_id'   => max( 0, (int) $form_id ), // The second form in post 9 has the ID 9-1 or 9-2.
 		);
 
 		/**
@@ -292,7 +318,7 @@ final class Turnstile {
 		 *
 		 * This runs when the form is shown and again when it's sent. Give the same answer
 		 * both times, or the form may refuse messages. The hash tells apart forms that
-		 * share one post or template.
+		 * share one post or template. The post ID is 0 for a form in a widget or template.
 		 *
 		 * @param bool                                                                    $protect Whether to show the widget and check its token.
 		 * @param array{phase: string, form_id: string, form_hash: string, post_id: int} $context Form identity, and whether it's being shown (render) or sent (submission).
@@ -328,15 +354,65 @@ final class Turnstile {
 	}
 
 	/**
-	 * Get a form's identity from the hidden fields the browser sent.
+	 * Get the identity of the form Jetpack is processing, the same way Jetpack does.
 	 *
-	 * @return array{form_id: string, form_hash: string} Form identity, with empty strings for missing fields.
+	 * Jetpack 14.9 and later rebuild the form from a token they signed when they showed it.
+	 * Without one, Jetpack processes the form on the page that has the hash that was sent.
+	 *
+	 * @return array{form_id: string, form_hash: string} Form identity, with empty strings if Jetpack has no form.
 	 */
 	private static function get_submitted_form_context(): array {
+		$form = null;
+		$hash = '';
+
+		if ( class_exists( Contact_Form::class ) ) {
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- Jetpack has already used both values to find the form.
+			if ( isset( $_POST['jetpack_contact_form_jwt'] ) && in_array( 'get_instance_from_jwt', get_class_methods( Contact_Form::class ), true ) ) {
+				$form = Contact_Form::get_instance_from_jwt( sanitize_text_field( wp_unslash( $_POST['jetpack_contact_form_jwt'] ) ) );
+			}
+
+			if ( $form ) {
+				$hash = $form->hash;
+			} else {
+				$hash = isset( $_POST['contact-form-hash'] ) ? sanitize_text_field( wp_unslash( $_POST['contact-form-hash'] ) ) : '';
+				$hash = (string) preg_replace( '/[^\da-f]/i', '', $hash ); // Jetpack does this before it looks for the form.
+				$form = Contact_Form::$forms[ $hash ] ?? Contact_Form::$last;
+			}
+			// phpcs:enable
+		}
+
 		return array(
-			'form_id'   => isset( $_POST['contact-form-id'] ) ? sanitize_text_field( wp_unslash( $_POST['contact-form-id'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only routing context.
-			'form_hash' => isset( $_POST['contact-form-hash'] ) ? sanitize_text_field( wp_unslash( $_POST['contact-form-hash'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only routing context.
+			'form_id'   => $form ? sanitize_text_field( (string) $form->get_attribute( 'id' ) ) : '',
+			'form_hash' => $form ? $hash : '',
 		);
+	}
+
+	/**
+	 * Show why this form's message was refused, above the form.
+	 *
+	 * The message takes the focus, so the page opens at it and screen readers read it out,
+	 * even without JavaScript. Jetpack 14.9 and older add the form's ID to the address, so
+	 * browsers go there instead. It looks like Jetpack's own errors.
+	 *
+	 * @param string $form_html Rendered form HTML.
+	 * @param string $form_hash Jetpack form hash.
+	 * @return string Form HTML, unchanged if this form's message wasn't refused.
+	 */
+	private static function add_refusal( $form_html, string $form_hash ) {
+		$position = strpos( $form_html, '<form' );
+
+		if ( null === self::$refusal || self::$refusal['form_hash'] !== $form_hash || false === $position || self::has_class( $form_html, 'ran-turnstile-refusal' ) ) {
+			return $form_html;
+		}
+
+		$message = sprintf(
+			'<div class="ran-turnstile-refusal form-error" role="alert" tabindex="-1" autofocus><div class="form-errors"><p class="form-error-message"><strong>%1$s</strong> %2$s</p><noscript><p class="form-error-message">%3$s</p></noscript></div></div>',
+			esc_html__( 'Your message wasn’t sent.', 'ran-turnstile-for-jetpack-forms' ),
+			esc_html( self::$refusal['message'] ),
+			esc_html__( 'This form needs JavaScript. Turn it on in your browser, then send your message again.', 'ran-turnstile-for-jetpack-forms' )
+		);
+
+		return substr_replace( $form_html, $message, $position, 0 );
 	}
 
 	/**
@@ -380,31 +456,5 @@ final class Turnstile {
 		}
 
 		return false;
-	}
-
-	/**
-	 * Get the visitor's IP address, which helps Cloudflare judge the token.
-	 *
-	 * Proxy headers come first, and a visitor can fake them, so don't use this for
-	 * access decisions.
-	 *
-	 * @return string Valid IP address, or an empty string if there isn't one.
-	 */
-	private static function get_remote_ip(): string {
-		foreach ( array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR' ) as $key ) {
-			if ( empty( $_SERVER[ $key ] ) || ! is_string( $_SERVER[ $key ] ) ) {
-				continue;
-			}
-
-			$value = sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) );
-			$parts = explode( ',', $value );
-			$ip    = trim( (string) reset( $parts ) );
-
-			if ( rest_is_ip_address( $ip ) ) {
-				return $ip;
-			}
-		}
-
-		return '';
 	}
 }

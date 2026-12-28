@@ -8,7 +8,7 @@
 
 RAN Turnstile for Jetpack Forms puts Cloudflare Turnstile in front of every Jetpack form on your site, to stop bots from sending you spam. Add your Cloudflare keys once, and any form you add later is covered too.
 
-For example, suppose someone fills in your booking inquiry form. Turnstile checks their browser in the background, and they press Send as usual. If Cloudflare isn't sure about them, a box to tick appears at the bottom of the form. If the check fails, the message isn't sent, and they're usually asked to try again.
+For example, suppose someone fills in your booking inquiry form. Turnstile checks their browser in the background, and they press Send as usual. If Cloudflare isn't sure about them, a box to tick appears at the bottom of the form. If the check fails, the message isn't sent, and the form asks them to try again.
 
 Jetpack still runs the form, sends your notifications and saves the responses.
 
@@ -25,7 +25,7 @@ Jetpack still runs the form, sends your notifications and saves the responses.
 2. Download `ran-turnstile-for-jetpack-forms-<version>.zip` from [Releases](https://github.com/RocketsAreNostalgic/ran-turnstile-for-jetpack-forms/releases). Don't use GitHub's **Source code** archives.
 3. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, upload the ZIP, and activate **RAN Turnstile for Jetpack Forms**.
 4. In your Cloudflare account, open **Turnstile** and add your site. Cloudflare gives you a site key and a secret key.
-5. Open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you have that menu. Go to the **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there.
+5. Open **Settings → RAN Turnstile for Jetpack Forms**, or **RAN Apps → Turnstile** if you have that menu. Go to the **Settings** tab. Add both keys, turn on protection and save. Don't turn it on without the keys, because your forms will refuse every message until they're there. If that happens, a warning in your WordPress admin says which key is missing.
 6. Choose **Run health check**, which tests your keys with Cloudflare without sending a message.
 7. Send yourself a message from a form on your site. Jetpack's form preview skips the check, so it won't tell you if this is working.
 
@@ -75,7 +75,7 @@ add_filter(
 );
 ```
 
-`$context` contains `phase` (`render` or `submission`), `form_id`, `form_hash` and `post_id`, which is `0` if the form ID isn't a number. The filter runs when the form is shown and again when it's sent. It must give the same answer both times, or the form may refuse messages, so base the decision on the form ID or hash.
+`$context` contains `phase` (`render` or `submission`), `form_id`, `form_hash` and `post_id`, which is `0` for a form in a widget or template. When a form is sent, these come from Jetpack's own record of the form. The filter runs when the form is shown and again when it's sent. It must give the same answer both times, or the form may refuse messages, so base the decision on the form ID or hash. Name only the forms you want to leave out, and return `$protect` for the rest. To protect only some forms, use `post_id`, because Jetpack can give a form a new ID and hash when it shows the page again.
 
 ### Change when the box appears on one form
 
@@ -85,8 +85,9 @@ The `ran_turnstile_for_jetpack_forms_widget_appearance` filter receives the save
 
 - **Only Jetpack forms:** the plugin doesn't cover your login page, comments, WooCommerce or other form plugins.
 - **It won't stop all spam:** a person who fills in your form by hand can still get through.
-- **If Cloudflare can't be reached:** the message isn't sent, and the visitor is usually asked to try again. They may not see that if your form sends people to another page afterwards.
-- **Without JavaScript:** visitors can't send the form, and they may not see a message explaining why. It's worth putting an email address or phone number on your contact page.
+- **If Cloudflare can't be reached:** the message isn't sent, and the form asks the visitor to try again.
+- **Without JavaScript:** visitors can't send the form, and the form tells them it needs JavaScript. It's worth putting an email address or phone number on your contact page.
+- **With Jetpack 14.3 to 14.9:** those explanations don't appear if the page reloads when the form is sent, such as when JavaScript is off or the form sends people to another page. Update Jetpack to show them.
 - **One Turnstile plugin for each form:** if another plugin has already added Turnstile to a form, this one doesn't add a second box. The form won't accept messages until you turn one of them off, or leave the form out.
 - **On multisite:** each site has its own settings, and protection is off until you turn it on there. Keys in `wp-config.php` apply to every site. If your sites use different domains, add each one to your keys in Cloudflare, or give each site its own keys. To activate the plugin for the whole network, activate Jetpack for the network first.
 - **Deleting the plugin:** this removes its settings and saved keys, on every site if you use a network. Keys in `wp-config.php` stay until you remove them.
@@ -96,8 +97,8 @@ The `ran_turnstile_for_jetpack_forms_widget_appearance` filter receives the save
 All of this goes to `challenges.cloudflare.com`:
 
 - **When a page shows a protected form,** the visitor's browser loads the Turnstile script.
-- **When they send the form,** your site sends your secret key, the result of that check and, if it's available, the visitor's IP address. The secret key is only sent from your server, never to a browser. The plugin doesn't send what the visitor wrote.
-- **When you open the plugin's Settings tab with protection on,** your own browser loads the script for the health check. Running the check sends the same details for you.
+- **When they send the form,** your site sends your secret key and the result of that check. The secret key is only sent from your server, never to a browser. The plugin doesn't send what the visitor wrote, or their IP address.
+- **When you open the plugin's Settings tab with protection on,** your own browser loads the script for the health check. Running the check sends your secret key and the result.
 
 You're responsible for your own Cloudflare and Jetpack accounts, and for telling your visitors about these services. See Cloudflare's [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/) and the [Jetpack Privacy Center](https://jetpack.com/support/privacy/).
 
