@@ -24,25 +24,25 @@ if ( ! isset( $ran_admin_shell_menu_page ) || ! is_array( $ran_admin_shell_menu_
  * builds the menu, and it's called with the pages and nothing else. A page can gain optional keys, but don't rename
  * or remove any.
  */
-if ( ! isset( $GLOBALS['ran_apps_menu'] ) ) {
+if ( ! isset( $GLOBALS['rocketsarenostalgic_apps_menu'] ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Every RAN plugin shares this one global.
-	$GLOBALS['ran_apps_menu'] = array(
+	$GLOBALS['rocketsarenostalgic_apps_menu'] = array(
 		'pages'  => array(),
 		'copies' => array(),
 	);
 	add_action(
 		'admin_menu',
 		static function (): void {
-			$copies = $GLOBALS['ran_apps_menu']['copies'];
+			$copies = $GLOBALS['rocketsarenostalgic_apps_menu']['copies'];
 			ksort( $copies );
-			call_user_func( end( $copies ), $GLOBALS['ran_apps_menu']['pages'] );
+			call_user_func( end( $copies ), $GLOBALS['rocketsarenostalgic_apps_menu']['pages'] );
 		},
 		20
 	);
 }
 
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Every RAN plugin shares this one global.
-$GLOBALS['ran_apps_menu']['pages'][ $ran_admin_shell_menu_page['slug'] ] = $ran_admin_shell_menu_page;
+$GLOBALS['rocketsarenostalgic_apps_menu']['pages'][ $ran_admin_shell_menu_page['slug'] ] = $ran_admin_shell_menu_page;
 
 /*
  * This copy's number. Raise it whenever anything below changes, so that the newest copy wins.
@@ -50,7 +50,7 @@ $GLOBALS['ran_apps_menu']['pages'][ $ran_admin_shell_menu_page['slug'] ] = $ran_
  * It receives every plugin's page, by slug.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Every RAN plugin shares this one global.
-$GLOBALS['ran_apps_menu']['copies'][3] = static function ( array $pages ): void {
+$GLOBALS['rocketsarenostalgic_apps_menu']['copies'][4] = static function ( array $pages ): void {
 	// Plugins load in a different order on different sites.
 	ksort( $pages );
 
@@ -100,14 +100,14 @@ $GLOBALS['ran_apps_menu']['copies'][3] = static function ( array $pages ): void 
 		$menu_title,
 		$menu_title,
 		'read',
-		'ran-apps',
+		'rocketsarenostalgic-apps',
 		'',
 		// A flat upright rocket. WordPress recolors it to match the sidebar.
 		'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMCAyMCI+PHBhdGggZmlsbD0iI2E3YWFhZCIgZD0iTTkuNzIgMC44SDEwLjI4TDEwLjU1IDMuNEwxMS4zIDYuMEwxMS45IDguNlYxNS42NUwxMy45IDE3LjA1VjE3Ljg1SDExLjk1TDEyLjMgMTlIMTAuNjVMMTAuOSAxNy44NUg5LjFMOS4zNSAxOUg3LjdMOC4wNSAxNy44NUg2LjFWMTcuMDVMOC4xIDE1LjY1VjguNkw4LjcgNi4wTDkuNDUgMy40WiIvPjwvc3ZnPg==',
 		81
 	);
 	foreach ( $grouped as $slug => $page ) {
-		$hook = add_submenu_page( 'ran-apps', $page['title'], $page['short_title'], $page['capability'], $slug, $page['callback'] );
+		$hook = add_submenu_page( 'rocketsarenostalgic-apps', $page['title'], $page['short_title'], $page['capability'], $slug, $page['callback'] );
 
 		// WordPress only shows "Settings saved" by itself on pages under Settings.
 		if ( 'options-general.php' === $page['parent'] ) {
@@ -121,5 +121,5 @@ $GLOBALS['ran_apps_menu']['copies'][3] = static function ( array $pages ): void 
 	}
 
 	// WordPress adds a link to the menu itself, which has no page. Without it, the menu opens the first plugin.
-	remove_submenu_page( 'ran-apps', 'ran-apps' );
+	remove_submenu_page( 'rocketsarenostalgic-apps', 'rocketsarenostalgic-apps' );
 };
