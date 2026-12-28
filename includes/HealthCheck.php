@@ -115,13 +115,20 @@ final class HealthCheck {
 			$turnstile_token = 'XXXX.DUMMY.TOKEN.XXXX';
 		}
 
-		if ( '' === $turnstile_token ) {
-			$checks[] = self::row( 'error', __( 'Turnstile validation', 'ran-turnstile-for-jetpack-forms' ), __( 'Cloudflare’s box didn’t pass, so there was no result to check. If it shows an error, make sure your site key is right, and that Cloudflare has this site’s address.', 'ran-turnstile-for-jetpack-forms' ) );
-			return $checks;
+		$result  = '' === $turnstile_token ? false : Turnstile::verify_token( $turnstile_token );
+		$message = __( 'Cloudflare accepted the configured key pair and token.', 'ran-turnstile-for-jetpack-forms' );
+
+		if ( is_wp_error( $result ) && 'ran_turnstile_for_jetpack_forms_unreachable' === $result->get_error_code() ) {
+			$message = $result->get_error_message();
+		} elseif ( true !== $result && ( str_starts_with( Settings::get_turnstile_site_key(), '2x' ) || str_starts_with( Settings::get_turnstile_secret_key(), '2x' ) ) ) {
+			$message = __( 'This is expected. You’re using Cloudflare’s test keys that always fail, so your forms refuse every message. To accept messages, replace both keys.', 'ran-turnstile-for-jetpack-forms' );
+		} elseif ( false === $result ) {
+			$message = __( 'Cloudflare’s box didn’t pass, so there was no result to check. If it shows an error, make sure your site key is right, and that Cloudflare has this site’s address.', 'ran-turnstile-for-jetpack-forms' );
+		} elseif ( is_wp_error( $result ) ) {
+			$message = __( 'Cloudflare didn’t accept the result from its box, so the secret key may be wrong. In your Cloudflare account, copy the site key and secret key again from the same widget. Save them here, then run this check again.', 'ran-turnstile-for-jetpack-forms' );
 		}
 
-		$result   = Turnstile::verify_token( $turnstile_token );
-		$checks[] = self::row( is_wp_error( $result ) ? 'error' : 'pass', __( 'Turnstile validation', 'ran-turnstile-for-jetpack-forms' ), is_wp_error( $result ) ? $result->get_error_message() : __( 'Cloudflare accepted the configured key pair and token.', 'ran-turnstile-for-jetpack-forms' ) );
+		$checks[] = self::row( true === $result ? 'pass' : 'error', __( 'Turnstile validation', 'ran-turnstile-for-jetpack-forms' ), $message );
 
 		return $checks;
 	}

@@ -356,6 +356,7 @@ final class Admin {
 						<?php wp_nonce_field( 'ran_turnstile_for_jetpack_forms_run_health_check' ); ?>
 						<?php if ( Settings::can_use_turnstile() ) : ?>
 							<?php // If Cloudflare's box fails or its script is blocked, the check can still run, and says so. ?>
+							<p><?php esc_html_e( 'If the button is gray, wait for Cloudflare’s box to finish. If the box asks you to tick it, do that first.', 'ran-turnstile-for-jetpack-forms' ); ?></p>
 							<div class="ran-turnstile-health-actions">
 								<input id="ran-turnstile-for-jetpack-forms-run-health-check" class="button button-secondary button-hero" type="submit" value="<?php echo esc_attr__( 'Run health check', 'ran-turnstile-for-jetpack-forms' ); ?>" />
 								<div class="cf-turnstile" data-sitekey="<?php echo esc_attr( Settings::get_turnstile_site_key() ); ?>" data-appearance="always" data-callback="ranTurnstileForJetpackFormsReady" data-error-callback="ranTurnstileForJetpackFormsReady" data-expired-callback="ranTurnstileForJetpackFormsExpired" data-timeout-callback="ranTurnstileForJetpackFormsExpired"></div>

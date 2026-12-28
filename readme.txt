@@ -131,6 +131,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * If a developer leaves a form out with a filter, the plugin now uses Jetpack's own record of which form was sent. The filter also gets the right post for every form in it, so leaving out a post by its `post_id` now leaves out all its forms, not just the first.
 * After you run the health check, the page now shows you the result.
 * The health check now tells you if Jetpack's forms are turned off, and its results can be translated.
+* If the health check fails, it now tells you when the secret key may be wrong, or when you're using Cloudflare's test keys that always fail.
 * The plugin has a new logo, and its settings page has a new header and colors.
 * In high contrast mode, the settings page now shows which tab you're on.
 * If you can open settings for more than one of our plugins, they're now together under RAN Apps in the sidebar.

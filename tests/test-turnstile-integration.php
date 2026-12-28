@@ -250,6 +250,60 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$this->assertSame( 0, $requests );
 	}
 
+	/**
+	 * A failed health check says what to do about these keys, not what a visitor should do.
+	 *
+	 * @dataProvider provide_failed_health_checks
+	 *
+	 * @param string $site_key   Saved site key.
+	 * @param string $secret_key Saved secret key.
+	 * @param string $token      Token from Cloudflare's box, or an empty string if it didn't pass.
+	 * @param string $expected   Text in the result.
+	 */
+	public function test_failed_health_check_explains_the_keys( string $site_key, string $secret_key, string $token, string $expected ): void {
+		update_option(
+			Settings::OPTION_NAME,
+			array(
+				'turnstile_enabled'    => 1,
+				'turnstile_site_key'   => $site_key,
+				'turnstile_secret_key' => $secret_key,
+			)
+		);
+		add_filter( 'pre_http_request', static fn(): array => array( 'body' => '{"success":false}' ) );
+
+		$check = array_column( HealthCheck::run( $token )['checks'], null, 'label' )['Turnstile validation'];
+
+		$this->assertSame( 'error', $check['status'] );
+		$this->assertStringContainsString( $expected, $check['message'] );
+	}
+
+	/**
+	 * Keys and tokens that fail the health check.
+	 *
+	 * @return array<string,array{string,string,string,string}> Site key, secret key, token and expected text.
+	 */
+	public static function provide_failed_health_checks(): array {
+		return array(
+			'always-fail pair'       => array( Settings::TURNSTILE_FAIL_TEST_SITE_KEY, Settings::TURNSTILE_FAIL_TEST_SECRET_KEY, '', 'test keys that always fail' ),
+			'always-fail site key'   => array( Settings::TURNSTILE_FAIL_TEST_SITE_KEY, 'secret-key', '', 'test keys that always fail' ),
+			'always-fail secret key' => array( Settings::TURNSTILE_TEST_SITE_KEY, Settings::TURNSTILE_FAIL_TEST_SECRET_KEY, 'token', 'test keys that always fail' ),
+			'own keys, no token'     => array( 'site-key', 'secret-key', '', 'make sure your site key is right' ),
+			'own keys, refused'      => array( 'site-key', 'secret-key', 'token', 'secret key may be wrong' ),
+		);
+	}
+
+	/** The button waits for Cloudflare's box, so the page says why it can be gray. */
+	public function test_page_explains_the_gray_health_check_button(): void {
+		$this->configure_enabled_plugin();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['tab'] = 'settings';
+
+		ob_start();
+		Admin::render_page();
+
+		$this->assertStringContainsString( 'If the button is gray', (string) ob_get_clean() );
+	}
+
 	/** On a live site either pair would stop every form from working, so there's no button for them. */
 	public function test_live_site_has_no_test_key_buttons(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
