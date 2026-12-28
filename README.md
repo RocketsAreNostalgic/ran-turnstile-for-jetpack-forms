@@ -75,7 +75,7 @@ add_filter(
 );
 ```
 
-`$context` contains `phase` (`render` or `submission`), `form_id`, `form_hash` and `post_id`, which is `0` for a form in a widget or template. When a form is sent, these come from Jetpack's own record of the form. The filter runs when the form is shown and again when it's sent. It must give the same answer both times, or the form may refuse messages, so base the decision on the form ID or hash.
+`$context` contains `phase` (`render` or `submission`), `form_id`, `form_hash` and `post_id`, which is `0` for a form in a widget or template. When a form is sent, these come from Jetpack's own record of the form. The filter runs when the form is shown and again when it's sent. It must give the same answer both times, or the form may refuse messages, so base the decision on the form ID or hash. Name only the forms you want to leave out, and return `$protect` for the rest. To protect only some forms, use `post_id`, because Jetpack can give a form a new ID and hash when it shows the page again.
 
 ### Change when the box appears on one form
 
