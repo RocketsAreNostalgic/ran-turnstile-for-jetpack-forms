@@ -128,7 +128,7 @@ This plugin is made by [Rockets Are Nostalgic](https://rocketsarenostalgic.com/)
 * If a message is refused, the form now says so when the page reloads too, such as when it sends people to another page or JavaScript is off. This needs Jetpack 15.0 or newer, or 14.2 or older.
 * If protection is on but can't work, because a key is missing or a live site uses Cloudflare's test keys, a warning in your WordPress admin now says what's wrong.
 * The plugin no longer sends visitors' IP addresses to Cloudflare.
-* If a developer leaves a form out with a filter, the plugin now uses Jetpack's own record of which form was sent. The filter also gets the right post for the second form on a page.
+* If a developer leaves a form out with a filter, the plugin now uses Jetpack's own record of which form was sent. The filter also gets the right post for every form in it, so leaving out a post by its `post_id` now leaves out all its forms, not just the first.
 * After you run the health check, the page now shows you the result.
 * The health check now tells you if Jetpack's forms are turned off, and its results can be translated.
 * The plugin has a new logo, and its settings page has a new header and colors.

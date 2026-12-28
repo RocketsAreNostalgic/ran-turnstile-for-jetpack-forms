@@ -438,7 +438,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 			'ran_turnstile_for_jetpack_forms_should_protect_form',
 			static function ( $protect, $context ) use ( &$contexts ) {
 				$contexts[] = $context;
-				return 'excluded-hash' === $context['form_hash'] ? false : $protect;
+				return 'e0c1' === $context['form_hash'] ? false : $protect;
 			},
 			10,
 			2
@@ -451,9 +451,9 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 			}
 		);
 
-		$html = $this->form_html( '303', 'excluded-hash' );
+		$html = $this->form_html( '303', 'e0c1' );
 		$this->assertSame( $html, Turnstile::append_widget( $html ) );
-		$this->prepare_submission( '303', 'excluded-hash' );
+		$this->prepare_submission( '303', 'e0c1' );
 		$this->assertFalse( Turnstile::validate_submission( false, array() ) );
 
 		$this->assertSame( array( 'render', 'submission' ), wp_list_pluck( $contexts, 'phase' ) );
@@ -465,14 +465,14 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** The filter gets the identity in Jetpack's signed token when there is one. */
 	public function test_filter_uses_the_form_jetpack_signed(): void {
 		$this->configure_enabled_plugin();
-		$this->exclude_form_hash( 'excluded-hash' );
-		$this->prepare_submission( '303-1', 'excluded-hash' );
-		$_POST['jetpack_contact_form_jwt'] = '303|ordinary-hash';
+		$this->exclude_form_hash( 'e0c1' );
+		$this->prepare_submission( '303-1', 'e0c1' );
+		$_POST['jetpack_contact_form_jwt'] = '303|0d1a';
 
 		$this->assertWPError( Turnstile::validate_submission( false, array() ) );
 
-		$this->prepare_submission( '303', 'ordinary-hash' );
-		$_POST['jetpack_contact_form_jwt'] = '303-1|excluded-hash';
+		$this->prepare_submission( '303', '0d1a' );
+		$_POST['jetpack_contact_form_jwt'] = '303-1|e0c1';
 
 		$this->assertFalse( Turnstile::validate_submission( false, array() ) );
 	}
@@ -490,13 +490,24 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 			10,
 			2
 		);
-		$this->prepare_submission( '303', 'form-hash' );
+		$this->prepare_submission( '303', 'f0a1' );
 		$_POST['contact-form-id'] = '404';
 
 		Turnstile::validate_submission( false, array() );
 
 		$this->assertSame( '303', $context['form_id'] );
-		$this->assertSame( 'form-hash', $context['form_hash'] );
+		$this->assertSame( 'f0a1', $context['form_hash'] );
+	}
+
+	/** The plugin cleans the hash the way Jetpack does, so both find the same form. */
+	public function test_hash_is_cleaned_the_way_jetpack_does(): void {
+		$this->configure_enabled_plugin();
+		add_filter( 'ran_turnstile_for_jetpack_forms_should_protect_form', static fn( $protect, $context ) => '303-1' === $context['form_id'] ? false : $protect, 10, 2 );
+		$this->prepare_submission( '303', 'f0a1' );
+		$_POST['contact-form-hash'] = 'f0a1z';
+		Contact_Form::$last         = new Contact_Form( '303-1', 'e0c1' );
+
+		$this->assertWPError( Turnstile::validate_submission( false, array() ) );
 	}
 
 	/**
@@ -543,11 +554,11 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** After a reload, the refused form says why above itself, and other forms say nothing. */
 	public function test_refusal_shows_above_its_own_form(): void {
 		$this->configure_enabled_plugin();
-		$this->prepare_submission( '101', 'refused-hash' );
+		$this->prepare_submission( '101', '4ef5' );
 		Turnstile::validate_submission( false, array() );
 
-		$refused = Turnstile::append_widget( '<div>' . $this->form_html( '101', 'refused-hash' ) . '</div>' );
-		$other   = Turnstile::append_widget( $this->form_html( '101-1', 'other-hash' ) );
+		$refused = Turnstile::append_widget( '<div>' . $this->form_html( '101', '4ef5' ) . '</div>' );
+		$other   = Turnstile::append_widget( $this->form_html( '101-1', '07be' ) );
 
 		$this->assertStringStartsWith( '<div><div class="ran-turnstile-refusal form-error" role="alert" tabindex="-1" autofocus>', $refused );
 		$this->assertStringContainsString( '<strong>Your message wasn’t sent.</strong> Verification is required. Please try again.', $refused );
@@ -574,7 +585,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** An accepted message leaves nothing above the form. */
 	public function test_accepted_message_shows_no_refusal(): void {
 		$this->configure_enabled_plugin();
-		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
+		$this->prepare_submission( '101', 'f0a1', 'accepted-token' );
 		$body = null;
 		$this->mock_cloudflare_success( $body );
 		Turnstile::validate_submission( false, array() );
@@ -643,7 +654,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** Cloudflare gets the secret key and the token, and never the visitor's address. */
 	public function test_validation_sends_only_the_key_and_token(): void {
 		$this->configure_enabled_plugin();
-		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
+		$this->prepare_submission( '101', 'f0a1', 'accepted-token' );
 		$_SERVER['HTTP_CF_CONNECTING_IP'] = '203.0.113.9';
 		$_SERVER['REMOTE_ADDR']           = '203.0.113.10';
 		$captured_body                    = array();
@@ -662,7 +673,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** Failed verification returns a visitor-safe WP_Error. */
 	public function test_validation_failure_returns_wp_error(): void {
 		$this->configure_enabled_plugin();
-		$this->prepare_submission( '101', 'form-hash', 'rejected-token' );
+		$this->prepare_submission( '101', 'f0a1', 'rejected-token' );
 		add_filter(
 			'pre_http_request',
 			static function () {
@@ -684,7 +695,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** Existing spam and error states bypass Cloudflare unchanged. */
 	public function test_preexisting_spam_and_error_states_are_preserved(): void {
 		$this->configure_enabled_plugin();
-		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
+		$this->prepare_submission( '101', 'f0a1', 'accepted-token' );
 		$requests = 0;
 		add_filter(
 			'pre_http_request',
@@ -703,7 +714,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	/** A valid challenge continues into Akismet-like filters at priority ten. */
 	public function test_successful_turnstile_result_continues_to_akismet(): void {
 		$this->configure_enabled_plugin();
-		$this->prepare_submission( '101', 'form-hash', 'accepted-token' );
+		$this->prepare_submission( '101', 'f0a1', 'accepted-token' );
 		$captured_body = array();
 		$called        = false;
 		$this->mock_cloudflare_success( $captured_body );
@@ -1049,7 +1060,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	 * @param string $form_hash Jetpack form hash.
 	 * @return string Form HTML.
 	 */
-	private function form_html( string $form_id = '101', string $form_hash = 'form-hash' ): string {
+	private function form_html( string $form_id = '101', string $form_hash = 'f0a1' ): string {
 		return '<form class="jetpack-contact-form"><input type="hidden" name="contact-form-id" value="' . esc_attr( $form_id ) . '" /><input type="hidden" name="contact-form-hash" value="' . esc_attr( $form_hash ) . '" /><div class="wp-block-button"><button type="submit">Send</button></div></form>';
 	}
 
@@ -1061,7 +1072,7 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 	 * @param string $token     Turnstile token, or an empty string to leave it out.
 	 * @return void
 	 */
-	private function prepare_submission( string $form_id = '101', string $form_hash = 'form-hash', string $token = '' ): void {
+	private function prepare_submission( string $form_id = '101', string $form_hash = 'f0a1', string $token = '' ): void {
 		$_POST = array(
 			'contact-form-id'   => $form_id,
 			'contact-form-hash' => $form_hash,

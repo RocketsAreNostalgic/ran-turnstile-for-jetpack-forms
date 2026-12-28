@@ -375,6 +375,7 @@ final class Turnstile {
 				$hash = $form->hash;
 			} else {
 				$hash = isset( $_POST['contact-form-hash'] ) ? sanitize_text_field( wp_unslash( $_POST['contact-form-hash'] ) ) : '';
+				$hash = (string) preg_replace( '/[^\da-f]/i', '', $hash ); // Jetpack does this before it looks for the form.
 				$form = Contact_Form::$forms[ $hash ] ?? Contact_Form::$last;
 			}
 			// phpcs:enable
@@ -390,7 +391,8 @@ final class Turnstile {
 	 * Show why this form's message was refused, above the form.
 	 *
 	 * The message takes the focus, so the page opens at it and screen readers read it out,
-	 * even without JavaScript. It looks like Jetpack's own errors.
+	 * even without JavaScript. Jetpack 14.9 and older add the form's ID to the address, so
+	 * browsers go there instead. It looks like Jetpack's own errors.
 	 *
 	 * @param string $form_html Rendered form HTML.
 	 * @param string $form_hash Jetpack form hash.

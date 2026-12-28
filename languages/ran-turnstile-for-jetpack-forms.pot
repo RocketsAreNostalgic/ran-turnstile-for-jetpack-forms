@@ -379,10 +379,10 @@ msgstr ""
 msgid "Verification failed. Please try again."
 msgstr ""
 
-#: includes/Turnstile.php:408
+#: includes/Turnstile.php:410
 msgid "Your message wasn’t sent."
 msgstr ""
 
-#: includes/Turnstile.php:410
+#: includes/Turnstile.php:412
 msgid "This form needs JavaScript. Turn it on in your browser, then send your message again."
 msgstr ""
