@@ -24,7 +24,9 @@ class RAN_Turnstile_For_Jetpack_Forms_Test extends WP_UnitTestCase {
 		$_POST                         = array();
 		Contact_Form::$forms           = array();
 		Contact_Form::$last            = null;
-		( new ReflectionProperty( Turnstile::class, 'refusal' ) )->setValue( null, null );
+		$refusal                       = new ReflectionProperty( Turnstile::class, 'refusal' );
+		$refusal->setAccessible( true );
+		$refusal->setValue( null, null );
 		unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['REMOTE_ADDR'] );
 		remove_all_filters( 'pre_http_request' );
 		remove_all_filters( 'ran_turnstile_for_jetpack_forms_environment_type' );
