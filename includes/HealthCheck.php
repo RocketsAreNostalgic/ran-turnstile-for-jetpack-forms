@@ -34,10 +34,6 @@ final class HealthCheck {
 				$overall = 'error';
 				break;
 			}
-
-			if ( 'warning' === $check['status'] ) {
-				$overall = 'warning';
-			}
 		}
 
 		return array(
@@ -56,7 +52,7 @@ final class HealthCheck {
 	 */
 	private static function check_runtime(): array {
 		return array(
-			self::status( class_exists( __CLASS__ ), __( 'RAN Turnstile', 'ran-turnstile-for-jetpack-forms' ), __( 'RAN Turnstile for Jetpack Forms is loaded.', 'ran-turnstile-for-jetpack-forms' ), __( 'The plugin is not loaded correctly.', 'ran-turnstile-for-jetpack-forms' ) ),
+			self::row( 'pass', __( 'RAN Turnstile', 'ran-turnstile-for-jetpack-forms' ), __( 'RAN Turnstile for Jetpack Forms is loaded.', 'ran-turnstile-for-jetpack-forms' ) ),
 			self::status(
 				post_type_exists( 'feedback' ),
 				__( 'Jetpack Forms', 'ran-turnstile-for-jetpack-forms' ),
@@ -151,7 +147,7 @@ final class HealthCheck {
 	/**
 	 * Build one row of the result table.
 	 *
-	 * @param string $status  One of pass, warning, error or skipped.
+	 * @param string $status  One of pass, error or skipped.
 	 * @param string $label   Translated name of the check.
 	 * @param string $message Translated detail.
 	 * @return array{status: string, label: string, message: string} Result row.

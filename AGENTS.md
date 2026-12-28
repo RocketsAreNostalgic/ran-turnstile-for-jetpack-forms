@@ -90,8 +90,8 @@ This repository uses the RAN `wordpress-plugin` quality profile.
 - `@rocketsarenostalgic/quality-config` owns shared WordPress ESLint, Prettier
   and CSS Stylelint ancestry. This repository owns lint and format exclusions,
   browser and Node globals, and the BEM element class-name exception used by
-  its admin CSS. Generated `assets/ran-admin-shell.css` is excluded from frontend
-  lint/format checks and remains protected by the immutable Composer parity gate.
+  its admin CSS. The synced `assets/ran-admin-shell*.css` files are excluded
+  from frontend lint/format checks, and the Composer parity check protects them.
   Generated `assets/ran-turnstile-ui.*` and the built collapsible card are excluded
   too, and `pnpm check` covers them.
   ESLint and Prettier cover the whole repository apart from the paths in

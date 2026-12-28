@@ -50,7 +50,7 @@ $GLOBALS['ran_apps_menu']['pages'][ $ran_admin_shell_menu_page['slug'] ] = $ran_
  * It receives every plugin's page, by slug.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Every RAN plugin shares this one global.
-$GLOBALS['ran_apps_menu']['copies'][2] = static function ( array $pages ): void {
+$GLOBALS['ran_apps_menu']['copies'][3] = static function ( array $pages ): void {
 	// Plugins load in a different order on different sites.
 	ksort( $pages );
 
@@ -92,9 +92,13 @@ $GLOBALS['ran_apps_menu']['copies'][2] = static function ( array $pages ): void 
 		return;
 	}
 
+	// Each plugin sends the menu's name in the person's language, or in English without a translation.
+	$translated = array_diff( array_map( 'trim', array_filter( array_column( $grouped, 'menu_title' ), 'is_string' ) ), array( '', 'RAN Apps' ) );
+	$menu_title = array() === $translated ? 'RAN Apps' : reset( $translated );
+
 	add_menu_page(
-		'RAN Apps',
-		'RAN Apps',
+		$menu_title,
+		$menu_title,
 		'read',
 		'ran-apps',
 		'',

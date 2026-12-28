@@ -278,7 +278,7 @@ jobs:
 
   plugin-check:
     needs: quality
-    uses: RocketsAreNostalgic/.github/.github/workflows/plugin-check.yml@2f91a8042d57030ccbd7cae8747f80ab623c0dd2
+    uses: RocketsAreNostalgic/.github/.github/workflows/plugin-check.yml@42457185a933143db04858f7350a4978cb0a5777
     with:
       artifact-name: ${{ needs.quality.outputs.artifact-name }}
       plugin-slug: ran-turnstile-for-jetpack-forms

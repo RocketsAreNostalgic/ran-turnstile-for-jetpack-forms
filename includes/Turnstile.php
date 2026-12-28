@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Turnstile {
 	/** Cloudflare address that checks a token. */
-	const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+	private const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 	/** Handle for Cloudflare's own script. */
 	const SCRIPT_HANDLE = 'ran-turnstile-for-jetpack-forms';

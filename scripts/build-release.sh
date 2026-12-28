@@ -118,6 +118,7 @@ fi
 
 for shell_path in \
 	"$slug/assets/ran-admin-shell.css" \
+	"$slug/assets/ran-admin-shell-transitions.css" \
 	"$slug/includes/generated/ran-admin-shell.php" \
 	"$slug/includes/generated/ran-admin-shell-footer.php" \
 	"$slug/includes/generated/ran-admin-shell-menu.php"

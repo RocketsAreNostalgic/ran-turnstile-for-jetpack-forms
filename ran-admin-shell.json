@@ -4,5 +4,6 @@
 	"footer": "includes/generated/ran-admin-shell-footer.php",
 	"menu": "includes/generated/ran-admin-shell-menu.php",
 	"css": "assets/ran-admin-shell.css",
+	"transitions": "assets/ran-admin-shell-transitions.css",
 	"provenance": "includes/generated/ran-admin-shell.provenance.json"
 }
